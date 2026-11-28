@@ -26,7 +26,7 @@
   --frame:clamp(10px,1.6vw,22px);
   --pad:clamp(18px,4.2vw,72px);
   --gap:clamp(12px,1.6vw,24px);
-  --section:clamp(72px,10vw,160px);
+  --section:clamp(60px,7vw,112px);
   --max:1320px;
   --r:2px; --r-soft:18px;
   --shadow:0 24px 50px -28px rgba(31,27,23,.45);
