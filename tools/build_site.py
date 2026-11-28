@@ -614,68 +614,88 @@ def home():
 {lower_home()}'''
 
 def about():
-    exp = f"""<section class="ab-sec" aria-labelledby="exp-h">
-  <div class="wrap">
-    <div class="ab-exp-head rv"><div><span class="ab-n">03</span><h2 class="ab-h" id="exp-h" style="margin-top:12px" data-split="words">The Breez experience</h2></div><p class="hx-sub">Four reasons guests come through the gate.</p></div>
-    <div class="ab-exp">
-      <a class="ab-x ab-x1 rv" href="rooms.html">{hx('room-four-poster-window', '', '(max-width:760px) 100vw, 58vw')}<div class="ab-x-cap"><div><h3>Accommodation</h3><p>Single, Double, Deluxe and King rooms.</p></div><span class="go">Rooms</span></div></a>
-      <a class="ab-x ab-x2 rv" href="pools.html">{hx('pool-umbrellas-above', 'fx-ripple', '(max-width:760px) 50vw, 40vw')}<div class="ab-x-cap"><div><h3>Swimming pools</h3><p>A main pool and a kids’ pool.</p></div><span class="go">Pools</span></div></a>
-      <a class="ab-x ab-x3 rv" href="dining.html">{hx('poolside-meal-juice', 'mask-circle', '(max-width:760px) 50vw, 33vw')}<div class="ab-x-cap"><div><h3>Dining</h3><p>Restaurant, bar and poolside.</p></div><span class="go">Dining</span></div></a>
-      <a class="ab-x ab-x4 rv" href="meetings.html">{hx('hall-classroom-setup', '', '100vw')}<div class="ab-x4-over"><span class="ab-n">Meetings &amp; events</span><h3>Halls, lawns and marquees</h3><p>Projector, Wi-Fi and catering packages.</p><span class="link" style="justify-self:start">Plan an event</span></div></a>
+    """About, after the Soléa reference (design-references/about-us/about-us-primary-reference.png): a full-bleed
+    photograph with the headline set to the right; an ivory band with the story beside three linked photographs;
+    a dark band with the welcome, a short numbered list and a photograph to the edge; the stay, with a heading,
+    actions and a four-photograph cluster; and the closing photograph band for events. Facts from the 2021
+    brochure only where the site already confirms them."""
+    def card(href_, key, t, s):
+        return (f'<li><a class="au-card" href="{href_}"><figure>{img(key, "(max-width:760px) 50vw, 22vw")}</figure>'
+                f'<span class="au-card-t">{t}</span><span class="au-card-s">{s}</span><span class="au-card-go" aria-hidden="true">&rarr;</span></a></li>')
+    return f"""<section class="au-hero" aria-labelledby="au-h1">
+  <figure class="au-hero-ph">{img('building-palms-pool-court', '100vw', eager=True)}</figure>
+  <div class="au-hero-shade" aria-hidden="true"></div>
+  <div class="au-hero-in">
+    <div class="au-crumb">{crumb('About')}</div>
+    <div class="au-hero-copy">
+      <p class="au-k au-k--light">About The Breez &middot; Busia, Kenya</p>
+      <h1 class="au-h1" id="au-h1">More than a place <em>to stay.</em></h1>
+      <p class="au-hero-sub">A welcoming hotel in Busia, where relaxation, hospitality and memorable moments come together.</p>
+      <div class="au-hero-acts"><a class="btn btn--book" href="book.html">{ICON['cal']} Book a room</a><a class="au-link au-link--light" href="#story">Discover The Breez</a></div>
     </div>
   </div>
-</section>"""
-    props = [('ab-p1', 'cottage-courtyard-swing', 'Courtyard and gazebos', '(max-width:760px) 100vw, 58vw'),
-             ('ab-p2', 'fountain-lawn-swing', 'The fountain lawn', '(max-width:760px) 50vw, 40vw'),
-             ('ab-p3', 'garden-gazebo-roof', 'A garden gazebo', '(max-width:760px) 50vw, 40vw'),
-             ('ab-p4', 'pool-garden-view', 'Pool, garden and the guest wing', '100vw')]
-    pr = ''.join(f'<a class="{c}{" mask-arch" if c == "ab-p1" else ""}" data-reveal="{"arch" if c == "ab-p1" else ("circle" if c == "ab-p3" else "up")}" href="{IMAGES[k]["rel"]}-1600.webp" data-alt="{html.escape(ALT[k], quote=True)}" data-caption="{t}"><figure style="margin:0;height:100%">{img(k, sz)}<figcaption><b>0{i+1}</b>{t}</figcaption></figure></a>' for i, (c, k, t, sz) in enumerate(props))
-    return f"""<section class="ab-hero" aria-labelledby="ab-h1">
-  <div class="ab-hero-rail" aria-hidden="true"><span class="hx-v">01 · About The Breez</span></div>
-  <div class="ab-hero-text">
-    <div>{crumb('About')}<span class="hx-k hx-a1">Busia, Kenya</span>
-      <h1 id="ab-h1" data-split="words">More than <em>a place</em> to stay.</h1></div>
-    <div class="ab-hero-foot hx-a3"><p class="hx-sub">Discover a welcoming hotel in Busia, where relaxation, hospitality and memorable moments come together.</p><a class="hx-scroll" href="#story"><i></i>Scroll</a></div>
+</section>
+
+<section class="au-story" id="story" aria-labelledby="story-h">
+  <div class="au-story-txt rv">
+    <p class="au-k">Our story</p>
+    <h2 class="au-h" id="story-h">A garden hotel <em>in Busia town.</em></h2>
+    <p>The Breez stands on the Kisumu&ndash;Busia Road, in a calm, residential part of Busia town and within easy reach of the Uganda border. Behind the carved Karibu gate are guest rooms, a main pool and a kids&rsquo; pool, a restaurant and pool bar, meeting and banquet halls, and lawns with gazebos and a fountain.</p>
+    <a class="au-link" href="gallery.html">See the hotel in pictures</a>
   </div>
-  <div class="ab-hero-media">
-    {hx('tower-and-terrace-tall', 'main', '(max-width:760px) 100vw, 50vw', eager=True)}
-    {hx('gate-sign-crop', 'tag mask-arch', '230px')}
-    <span class="loc">Kisumu–Busia Road</span>
+  <ul class="au-cards" aria-label="Explore the hotel">
+    {card('rooms.html', 'room-four-poster-window', 'Guest rooms', 'Single, Double, Deluxe and King')}
+    {card('pools.html', 'pool-umbrellas-above', 'Two pools', 'The main pool and the kids&rsquo; pool')}
+    {card('dining.html', 'poolside-meal-juice', 'Restaurant &amp; bar', 'Meals indoors and by the pool')}
+  </ul>
+</section>
+
+<section class="au-wel" aria-labelledby="wel-h">
+  <div class="au-wel-txt rv">
+    <p class="au-k au-k--light">The welcome</p>
+    <h2 class="au-h au-h--light" id="wel-h">Hospitality with <em>a personal touch.</em></h2>
+    <p>The Breez team welcomes guests at reception, looks after the rooms, serves the restaurant and bar, and sets up meetings and celebrations.</p>
+  </div>
+  <div class="au-wel-list rv">
+    <ol><li><span>01</span>Wi-Fi throughout the building</li><li><span>02</span>Secure parking on site</li><li><span>03</span>Restaurant and pool bar</li><li><span>04</span>Close to the Uganda border</li></ol>
+    <a class="au-link au-link--light" href="contact.html">Talk to reception</a>
+  </div>
+  <figure class="au-wel-ph">{img('staff-team-welcome', '(max-width:1000px) 100vw, 45vw')}</figure>
+</section>
+
+<section class="au-stay" aria-labelledby="stay-h">
+  <div class="au-stay-txt rv">
+    <p class="au-k">Accommodation</p>
+    <h2 class="au-h au-h--xl" id="stay-h">Your stay <em>begins here.</em></h2>
+    <p>Standard Single, Double, Deluxe and King rooms. Choose your dates and room, send the request, and reception confirms by WhatsApp or email.</p>
+    <div class="au-acts">
+      <a class="btn btn--book" href="book.html">{ICON['cal']} Book a room</a>
+      <a class="btn" href="rooms.html">Explore accommodation</a>
+    </div>
+    <a class="au-link" href="{wa('Hello The Breez Hotel, I would like to enquire about a stay.')}" target="_blank" rel="noopener">Enquire about your stay</a>
+    <p class="au-reach">Reception <a href="{TEL}">{PHONE_DISPLAY}</a> &middot; <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+  </div>
+  <div class="au-stay-gal">
+    <figure class="g1" data-reveal="up">{img('room-four-poster-window', '(max-width:760px) 100vw, 34vw')}</figure>
+    <figure class="g2" data-reveal="up">{img('bed-detail', '(max-width:760px) 50vw, 18vw')}</figure>
+    <figure class="g3" data-reveal="up">{img('bathroom-shower', '(max-width:760px) 50vw, 18vw')}</figure>
+    <figure class="g4" data-reveal="up">{img('room-net-portrait', '(max-width:760px) 50vw, 18vw')}</figure>
   </div>
 </section>
 
-<section class="ab-sec" id="story" aria-labelledby="story-h">
-  <div class="wrap ab-story">
-    <span class="hx-v" aria-hidden="true">Our story</span>
-    {hx('main-building-facade', 'ab-story-main', '(max-width:760px) 100vw, 55vw', extra=' data-reveal="left"')}
-    {hx('sign-the-breeze-hotel-karibu', 'ab-story-sign', '(max-width:760px) 60vw, 25vw', extra=' data-reveal="scale" data-parallax="0.05"')}
-    <div class="ab-story-text rv"><span class="ab-n">02 · Our story</span><h2 class="ab-h" id="story-h" data-split="words">Karibu, carved at the gate.</h2>
-      <p>The Breez Hotel stands on the Kisumu–Busia Road, close to the Kenya–Uganda border. Behind the carved Karibu sign are guest rooms, a main pool and a kids’ pool, a restaurant and bar, meeting halls, and gardens with gazebos and a fountain. Guests come to stay the night, to swim, to meet and to celebrate.</p></div>
-  </div>
-</section>
-
-{exp}
-
-<section class="ab-sec sec--stone" aria-labelledby="prop-h">
-  <div class="wrap">
-    <div class="ab-prop-head rv"><div><span class="ab-n">04</span><h2 class="ab-h" id="prop-h" style="margin-top:12px">The property in pictures</h2></div><a class="link" href="gallery.html">All photographs</a></div>
-    <div class="ab-prop" data-lightbox data-drift>{pr}</div>
-  </div>
-</section>
-
-<section class="ab-sec" aria-labelledby="people-h">
-  <div class="wrap ab-people">
-    {hx('staff-team-welcome', '', '(max-width:760px) 100vw, 640px', extra=' data-reveal="blur"')}
-    <div class="ab-people-text rv"><span class="ab-n">05 · The people behind the welcome</span><h2 class="ab-h ab-caps" id="people-h" style="font-size:clamp(2rem,1.2rem + 2.6vw,3.6rem)" data-split="lines">Hospitality with a personal touch.</h2><p>The Breez team welcomes guests at reception, looks after the rooms, serves the restaurant and bar, and sets up meetings and celebrations.</p><a class="link" href="contact.html">Talk to reception</a></div>
-  </div>
-</section>
-
-<section class="ab-close" aria-labelledby="close-h">
-  {hx('building-palms-pool-court', '', '100vw')}
-  <div class="ab-close-in">
-    <div><span class="hx-k hx-k--light">06 · Busia, Kenya</span><h2 id="close-h" data-split="lines">Your next stay starts here.</h2></div>
-    <div class="rv"><ul><li><span>Call</span><a href="{TEL}">{PHONE_DISPLAY}</a></li><li><span>Email</span><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><span>Find us</span><span style="color:#fff">Kisumu–Busia Road</span></li></ul>
-      <div class="hx-actions"><a class="btn btn--wa" href="{WA}" target="_blank" rel="noopener">{ICON['wa']} WhatsApp us</a><a class="btn btn--book" href="book.html">Booking enquiry</a></div></div>
+<section class="au-ev" aria-labelledby="ev-h">
+  <figure class="au-ev-ph">{img('hall-banquet-gold', '100vw')}</figure>
+  <div class="au-ev-in">
+    <div class="rv"><p class="au-k au-k--light">Meetings, conferences &amp; celebrations</p>
+      <h2 class="au-h au-h--light au-h--xl" id="ev-h">Bring your next gathering <em>to life.</em></h2></div>
+    <div class="au-ev-side rv">
+      <p>Meeting halls with a projector and Wi-Fi, banquet set-ups, and lawns and marquees for weddings and garden parties, with catering from the hotel kitchen.</p>
+      <div class="au-acts">
+        <a class="btn btn--book" href="meetings.html">Plan an event</a>
+        <a class="btn btn--light" href="meetings.html#enquire">Enquire about conferences</a>
+      </div>
+      <a class="au-link au-link--light" href="{wa('Hello The Breez Hotel, I would like to discuss an event.')}" target="_blank" rel="noopener">Discuss your event on WhatsApp</a>
+    </div>
   </div>
 </section>"""
 
@@ -1329,7 +1349,7 @@ def main():
     (OUT / 'lab').mkdir(exist_ok=True); shutil.copy(ROOT / 'src/lab.html', OUT / 'lab/index.html')
     pages = [
         ('index', 'The Breez Hotel · Pools, gardens and rooms in Busia, Kenya', 'A garden hotel on the Kisumu–Busia Road in Busia, Kenya, with rooms, two pools, a restaurant and bar, meeting halls and lawns for weddings and events.', home),
-        ('about', 'About the hotel', 'The Breez Hotel in Busia: the stone gate sign, the tower above the palms, gazebo gardens, a pool court and the team who run it.', about),
+        ('about', 'About the hotel', 'The Breez Hotel: a garden hotel on the Kisumu–Busia Road in Busia town, with guest rooms, two pools, a restaurant and pool bar, meeting and banquet halls, and lawns for events.', about),
         ('rooms', 'Rooms & stays', 'Standard Single, Double, Deluxe and King rooms at The Breez Hotel, Busia. Compare listed features and request your dates.', rooms),
         ('pools', 'Pools', 'The main pool and kids’ pool at The Breez Hotel, Busia, with loungers, umbrellas and poolside food and drinks.', pools),
         ('dining', 'Restaurant & bar', 'Restaurant, bar and poolside dining at The Breez Hotel, Busia. Breakfast with stays, Kenyan and international food, and event catering.', dining),
