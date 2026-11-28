@@ -810,7 +810,7 @@
   const sections = [...root.querySelectorAll(':scope > section:not(.rp-hero)')];
   const els = [];
   sections.forEach((sec) => {
-    sec.querySelectorAll('[data-glide], .rp-ph, .rp-n, .rp-frame, .rp-p-frame, .rp-a-frame, .rp-vert, .rp-port-note, .rp-close-foot').forEach((el) => {
+    sec.querySelectorAll('[data-glide], .rp-ph, .rp-n, .rp-frame, .rp-p-frame, .rp-vert, .rp-port-note, .rp-close-foot').forEach((el) => {
       if (el.closest('[data-glide]') && el.closest('[data-glide]') !== el && !el.matches('.rp-ph')) return;   // moves with its parent
       el.classList.add(el.matches('.rp-ph') ? 'rv-img' : 'rv-el'); els.push(el);
     });

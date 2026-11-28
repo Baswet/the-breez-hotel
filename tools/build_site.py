@@ -799,18 +799,6 @@ def rooms():
   <div class="rp-our-cta" data-glide="l">{rp_btn('book.html', 'Request a booking')}</div>
 </section>'''
 
-    # 04 about the hotel, as the reference's company figures (verified only: four categories as listed, two pools in
-    # the photographs and listings, and 50 m from the Breez petrol station in the hotel's 2021 brochure)
-    NUM = [('4', 'Room categories', 'Standard Single, Double, Deluxe and King, each with an en-suite bathroom, free Wi-Fi and breakfast included as listed.', 'entrance-lobby'),
-           ('2', 'Pools', 'A main pool and a kids&rsquo; pool in the palm court, for every guest.', 'pool-umbrellas-above'),
-           ('50 m', 'From the Breez petrol station', 'On the Busia&ndash;Kisumu road in a calm part of Busia town, with secure parking on site.', 'entrance-gate')]
-    nums = ''.join(f'''<div class="rp-a-r">{ph(k, "rp-a-ph", "(max-width:760px) 44vw, 30vw")}<div class="rp-a-t" data-glide="r"><b>{v}</b><span>{lab}</span><p>{d}</p></div></div>''' for v, lab, d, k in NUM)
-    about = f'''<section class="rp-about" aria-labelledby="about-h">
-  <p class="rp-vert" aria-hidden="true" data-rise>The Breez</p>
-  {rp_head('about-h', 'Learn more<br>about the hotel<br>around the rooms', 'About', 'the hotel')}
-  <div class="rp-a-list"><span class="rp-a-frame" aria-hidden="true"></span>{nums}</div>
-</section>'''
-
     # 05 inside the rooms, as the reference's portfolio
     PF = {'single': ('single-room', 'bathroom-toilet-basin', 'room-desk'),
           'double': ('room-double', 'room-portrait', 'room-four-poster-window'),
@@ -847,7 +835,7 @@ def rooms():
     <p class="rp-close-foot">Reception confirms<br>availability and the rate.<br><a href="{WA}" target="_blank" rel="noopener">Ask on WhatsApp</a></p>
   </div>
 </section>'''
-    return rooms_hero() + '\n' + our + '\n' + about + '\n' + portfolio + '\n' + closing
+    return rooms_hero() + '\n' + our + '\n' + portfolio + '\n' + closing
 
 
 def pools():
