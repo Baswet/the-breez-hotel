@@ -1043,12 +1043,13 @@ def meetings():
   <p class="me-words" aria-label="Conferences, weddings, training, ruracio, workshops and garden parties.">{words}</p>
 </section>
 
-<section class="me-set" aria-labelledby="intro-h">
-  {pic('courtyard-fountain-tent', 'me-pano', '(max-width:760px) 100vw, 75vw', extra=' data-reveal="left"')}
-  <div class="me-set-text">
-    {tier('the setting', '01')}
-    <h2 id="intro-h" class="me-h2" data-split="lines">Business by day. <em>Celebrations</em> by evening.</h2>
-    <p class="me-p rv">The Breez Hotel hosts conferences, training and workshops in its meeting halls, and weddings, ruracio, birthdays and garden parties on its lawns and under marquees. Events come with a full set-up, Wi-Fi and food and drink packages arranged with the team.</p>
+<section class="me-gd" aria-labelledby="intro-h">
+  <figure class="me-gd-main" data-reveal="left">{img('cottage-courtyard-swing', '(max-width:760px) 100vw, 50vw')}</figure>
+  <div class="me-gd-panel">
+    <h2 id="intro-h" class="me-gd-h">The Garden Courtyard</h2>
+    <figure class="me-gd-arch" data-reveal="up">{img('gazebo-steps', '(max-width:760px) 64vw, 22vw')}</figure>
+    <p class="me-gd-p">A fountain lawn among white gazebos, paved walks and clipped hedges. Weddings, ruracio, birthdays and garden parties gather here, on the lawns and under marquees, with the set-up, Wi-Fi and food and drink packages arranged with the team.</p>
+    <a class="me-link" href="#enquire">Enquire about an event</a>
   </div>
 </section>
 

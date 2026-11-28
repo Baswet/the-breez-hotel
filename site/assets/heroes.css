@@ -353,10 +353,8 @@ main:has(.me-hero){--me-paper:#FBF8F2;--me-ink:#2A2722;--me-soft:#6A625A;--me-ru
 .me-words span:not(:last-child)::after{content:"\00b7";margin:0 clamp(12px,1.8vw,26px);letter-spacing:0}
 
 /* 02 the setting: a panoramic strip, the words in the whitespace beside it */
-.me-set{padding:0 0 clamp(64px,7vw,112px)}
 .me-pano{width:75vw;aspect-ratio:4/1}
 .me-pano--r{margin-left:auto}
-.me-set-text{width:min(560px,44vw);margin:clamp(56px,6vw,90px) var(--pad) 0 auto}
 
 /* 03 meetings: a small photograph, then a large one, offset */
 .me-meet{display:grid;grid-template-columns:8vw 18vw 31vw 7vw minmax(0,1fr) var(--pad);align-items:start;padding:0 0 clamp(64px,7vw,112px)}
@@ -500,7 +498,6 @@ main:has(.me-hero){--me-paper:#FBF8F2;--me-ink:#2A2722;--me-soft:#6A625A;--me-ru
   .js .me-hero + .me-state{margin-top:-6svh}
   .me-words{font-size:.6rem;letter-spacing:.28em}
   .me-pano{width:100%;aspect-ratio:16/8}
-  .me-set-text{width:auto;margin:40px var(--pad) 0}
   .me-tabs{gap:18px;flex-wrap:wrap}
   .me-vert--side{display:none}
   .me-wed{grid-template-columns:var(--pad) minmax(0,1fr) var(--pad)}
@@ -1710,3 +1707,27 @@ main:has(.dn-hero){--dn-espresso:#2A1D16;--dn-ink:#33251C;--dn-caramel:#B7774A;-
   .au-ev::before{background:linear-gradient(0deg,rgba(20,18,14,.9),rgba(20,18,14,.62))}
 }
 @media (prefers-reduced-motion:reduce){.au-hero-ph img,.au-hero-copy .au-k,.au-h1,.au-hero-sub,.au-hero-acts{animation:none}.au-card img,.au-stay-gal img{transition:none}}
+
+/* ===== MEETINGS: "The Garden Courtyard", after the Walnut Garden reference by Oak & Bluebird Studio
+   (design-references/gardens/primary-design-reference.png): the band split in half, the photograph to the edge on
+   the left; on the right a warm ivory panel with a centred serif title, an arched detail photograph and a few
+   centred lines. No rules, no frames. */
+.me-gd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(60vw,880px);margin-bottom:clamp(64px,7vw,112px);background:#F2ECE3}
+.me-gd-main{position:relative;margin:0;overflow:hidden;min-height:100%}
+.me-gd-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 62%;transition:transform 1.8s var(--me-ease)}
+.me-gd:hover .me-gd-main img{transform:scale(1.025)}
+.me-gd-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(56px,6vw,100px) clamp(24px,5vw,96px)}
+.me-gd-h{margin:0;font:400 clamp(2.2rem,1.2rem + 2.3vw,3.6rem)/1.08 var(--me-serif);letter-spacing:.005em;color:var(--me-ink)}
+.me-gd-arch{margin:clamp(28px,3vw,46px) 0 0;width:clamp(210px,20vw,300px);aspect-ratio:4/5;overflow:hidden;border-radius:50% 50% 0 0 / 16% 16% 0 0;background:#E6DED1}
+.me-gd-arch img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.me-gd-p{margin:clamp(26px,3vw,40px) 0 0;max-width:46ch;font:300 clamp(.96rem,.92rem + .15vw,1.04rem)/1.85 var(--me-sans);color:#4A443D}
+.me-gd .me-link{margin-top:14px}
+@media (max-width:1000px){.me-gd{min-height:min(84vw,820px)}.me-gd-main img{object-position:68% 62%}}
+@media (max-width:760px){
+  .me-gd{grid-template-columns:1fr;min-height:0}
+  .me-gd-main{aspect-ratio:4/3;min-height:0}
+  .me-gd-main img{object-position:50% 60%}
+  .me-gd-panel{padding:48px var(--pad) 52px}
+  .me-gd-arch{width:min(62vw,260px)}
+}
+@media (prefers-reduced-motion:reduce){.me-gd-main img{transition:none}}
