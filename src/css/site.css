@@ -454,3 +454,19 @@ fieldset.field legend{margin-bottom:6px}
 /* ---- gallery as a masonry publication (no gaps) ---- */
 .strip{scroll-padding-inline:var(--pad)}
 @media (max-width:760px){.steps{gap:10px;font-size:.62rem}}
+
+/* ---- links and actions (28 Nov): every link reads as one, every target is comfortable to hit ---- */
+.ftr-nav a,.ftr-contact li a{display:inline-block;padding:8px 0;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 6px)/0 1px no-repeat;transition:background-size .35s var(--ease),color .25s}
+.ftr-nav a:hover,.ftr-nav a:focus-visible,.ftr-contact li a:hover,.ftr-contact li a:focus-visible{background-size:100% 1px;color:var(--sand-soft)}
+.ftr-base a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.4)}
+.ftr-base a:hover{text-decoration-color:currentColor}
+main a[href^="tel:"]:not(.btn):not(.au-link),main a[href^="mailto:"]:not(.btn):not(.au-link){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);transition:text-decoration-color .25s}
+main a[href^="tel:"]:not(.btn):hover,main a[href^="mailto:"]:not(.btn):hover{text-decoration-color:currentColor}
+.rp-more,.rp-req,.rp-close-foot a,.hs-link{position:relative}
+.rp-more::before,.rp-req::before,.rp-close-foot a::before,.hs-link::before{content:"";position:absolute;inset:-12px -6px}
+.crumb a{text-underline-offset:4px}
+.btn{transition:background var(--t-fast),color var(--t-fast),border-color var(--t-fast),box-shadow .35s var(--ease),transform .2s}
+.btn:hover{box-shadow:0 12px 26px -16px rgba(0,0,0,.45)}
+.btn:active{transform:translateY(1px)}
+@media (max-width:760px){.ftr-nav a,.ftr-contact li a{padding:10px 0}}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}}
