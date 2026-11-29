@@ -539,10 +539,6 @@
                       accents); a slight overscan keeps edges covered
    - [data-hero-pan]  hero photograph drifts down and settles larger as the
                       hero scrolls away, so it hands over to the next section
-   - [data-welcome]   the art of welcome: the lower photograph is uncovered
-                      upwards as it arrives; the writings travel with the
-                      visitor and settle onto its upper part; the arch caption
-                      moves from "The exterior" to "The arrival"
    All scroll-linked, reversible, rAF-throttled; nothing locks or hijacks the
    scroll. Reduced motion: still photographs, writings in their place.
    ========================================================================== */
@@ -580,24 +576,6 @@
   const run = () => { raf = 0; const b = band.getBoundingClientRect().bottom;
     tiles.forEach((t) => { const c = t.querySelector('.mm-cap').getBoundingClientRect(); t.classList.toggle('on-band', c.top + c.height * 0.4 < b && getComputedStyle(band).position === 'sticky'); }); };
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(run); }, { passive: true }); addEventListener('resize', run); run();
-})();
-
-/* "The Breez is a place to unwind": the four moments bring their photograph into the main frame on hover and
-   focus; while the section is in view and untouched it moves on by itself about every five seconds. */
-(() => {
-  const root = document.querySelector('[data-uw]'); if (!root) return;
-  const slides = [...root.querySelectorAll('[data-uw-slide]')], links = [...root.querySelectorAll('[data-uw-go]')];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let i = 0, t = 0, vis = false, hold = false;
-  const show = (k) => { i = (k + slides.length) % slides.length;
-    slides.forEach((s, n) => { s.classList.toggle('on', n === i); s.setAttribute('aria-hidden', String(n !== i)); });
-    links.forEach((l, n) => l.classList.toggle('on', n === i)); };
-  const run = () => { clearInterval(t); if (!reduce && vis && !hold && !document.hidden) t = setInterval(() => show(i + 1), 5200); };
-  links.forEach((l, n) => { l.addEventListener('mouseenter', () => { hold = true; show(n); run(); }); l.addEventListener('focus', () => { hold = true; show(n); run(); }); });
-  root.querySelector('.uw-bar').addEventListener('mouseleave', () => { hold = false; run(); });
-  root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) { hold = false; run(); } });
-  if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { vis = en.isIntersecting; run(); }, { threshold: 0.3 }).observe(root);
-  document.addEventListener('visibilitychange', run);
 })();
 
 /* Breez signature: draw-on when the section arrives; a very small sideways drift with scroll */

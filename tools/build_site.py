@@ -515,23 +515,20 @@ def signature_sec():
 </section>'''
 
 def editorial():
-    karibu = f'''<section class="ed-karibu" data-welcome aria-labelledby="kar-h">
-  <div class="ed-k-panel">
-    <div class="ed-k-copy">
-      <span class="ed-kick rv">Karibu</span>
-      <h2 class="ed-k-title rv" id="kar-h">The art of <em>welcome</em></h2>
-      <p class="ed-k-essay rv">In Swahili, <em>karibu</em> is a welcome and an invitation to come closer. At The Breez it begins at the gate and carries on along the shaded veranda, past the fountain and the gazebos, to a cool drink by the pool and a quiet room at the end of the day.</p>
-      <a class="ed-discover rv" href="about.html" aria-label="Discover the hotel and its grounds">Discover</a>
+    # The welcome, after the LEKTOV Boutique Hotel reference by Natalia Tugova (design-references/homepage/
+    # discover-primary-reference.png): an ivory panel inside a deep frame; a small photograph at the upper left,
+    # the words and a bracketed link beside it, a very large three-line capital heading at the lower left with
+    # an italic middle line and the address under it; a tall photograph filling the right.
+    karibu = f'''<section class="dv" aria-labelledby="dv-h">
+  <div class="dv-panel">
+    <figure class="dv-small" data-reveal="up">{img('sign-the-breeze-hotel-karibu', '(max-width:760px) 40vw, 14vw')}</figure>
+    <div class="dv-words rv">
+      <p>In Swahili, <em>karibu</em> is a welcome and an invitation to come closer. At The Breez it begins at the gate and carries on along the shaded veranda, past the fountain and the gazebos, to a cool drink by the pool and a quiet room at the end of the day.</p>
+      <a class="dv-go" href="about.html" aria-label="Discover the hotel and its grounds">(Discover)</a>
     </div>
-    <a class="ed-k-ph" href="about.html" tabindex="-1" aria-hidden="true" data-pan="0.04">{ph('entrance-lobby', '', '(max-width:760px) 86vw, 36vw')}</a>
-  </div>
-  <div class="ed-k-side" aria-hidden="true">
-    <div class="ed-xp">
-      <div class="ed-arch"><div class="ed-arch-in" data-pan="0.05">
-        <figure class="ed-xp-a">{img('building-palms-pool-court', '(max-width:760px) 86vw, 560px', eager=True).replace('fetchpriority="high"', 'loading="eager" fetchpriority="low"')}</figure>
-      </div></div>
-      <div class="ed-xp-prog"><span class="on">The exterior</span><i><b></b></i><span>The arrival</span></div>
-    </div>
+    <h2 class="dv-h" id="dv-h"><span>Karibu,</span> <em>come</em> <span>closer</span></h2>
+    <p class="dv-addr">Kisumu&ndash;Busia Road,<br>Busia, Kenya</p>
+    <a class="dv-tall" href="about.html" tabindex="-1" aria-hidden="true">{img('entrance-lobby', '(max-width:760px) 100vw, 44vw')}</a>
   </div>
 </section>'''
     def strip(h):
@@ -566,29 +563,7 @@ def editorial():
   </div>
 </section>'''
 
-    # "The Breez is a place to unwind", after the Four Seasons Residences reference by Paul Muzychko
-    # (design-references/homepage/unwind-primary-reference.png): a three-line capital title on the left whose
-    # italic last line runs over a portrait photograph; a smaller photograph over its upper right corner and an
-    # arched one over its lower left; a single rule and the link line at the foot. The four moments are the link
-    # line: each one brings its own photograph into the main frame.
-    UWK = [('01', 'The quiet of morning', 'Dining', 'dining.html', 'buffet-decor'),
-           ('02', 'The brightness of afternoon', 'Pools', 'pools.html', 'pool-top-down'),
-           ('03', 'The art of coming together', 'Meetings', 'meetings.html', 'tent-wedding-setup'),
-           ('04', 'The beauty of evening', 'Rooms', 'rooms.html', 'room-net-portrait')]
-    uw_main = ''.join(f'<a class="uw-slide{" on" if i == 0 else ""}" href="{u}" data-uw-slide tabindex="-1" aria-hidden="{"false" if i == 0 else "true"}">{img(k, "(max-width:760px) 64vw, 30vw")}</a>' for i, (n, ttl, lab, u, k) in enumerate(UWK))
-    uw_links = ''.join(f'<li><a href="{u}" data-uw-go="{i}"{" class=\"on\"" if i == 0 else ""}><span class="uw-n">{n}</span><span class="uw-t">{ttl}</span><span class="uw-l">{lab}</span></a></li>' for i, (n, ttl, lab, u, k) in enumerate(UWK))
-    unwind = f'''<section class="uw" data-uw aria-labelledby="uw-h">
-  <div class="uw-stage">
-    <p class="uw-k">Four moments</p>
-    <h2 class="uw-h" id="uw-h"><span>The Breez</span> <span>is a place</span> <em>to unwind</em></h2>
-    <p class="uw-h uw-h--over" aria-hidden="true"><span>The Breez</span> <span>is a place</span> <em>to unwind</em></p>
-    <div class="uw-main">{uw_main}</div>
-    <figure class="uw-tr">{img('tower-and-terrace-tall', '(max-width:760px) 34vw, 15vw')}</figure>
-    <figure class="uw-bl">{img('fountain-seating', '(max-width:760px) 34vw, 14vw')}</figure>
-  </div>
-  <ul class="uw-bar" aria-label="Four moments at The Breez">{uw_links}</ul>
-</section>'''
-    return karibu + '\n' + story_sec + '\n' + unwind
+    return karibu + '\n' + story_sec
 
 EXP_SPANS = [5, 3, 4, 3, 4, 5, 4, 5, 3, 5, 3, 4]          # 12-column mosaic rhythm (rows 5-3-4, 3-4-5, 4-5-3, 5-3-4), used by the gallery archive
 EXP_ICONS = {
