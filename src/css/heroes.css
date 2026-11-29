@@ -1694,3 +1694,35 @@ main:has(.dn-hero){--dn-espresso:#2A1D16;--dn-ink:#33251C;--dn-caramel:#B7774A;-
   .dv-addr{grid-column:1/-1;grid-row:4;margin-top:16px;font-size:.7rem}
 }
 @media (prefers-reduced-motion:reduce){.dv-tall img,.dv-go{transition:none}}
+
+/* ===== FOOTER, refined (29 Nov): smaller and quieter, with the name set as a faint signature behind it.
+   The mountain edge, the top padding and the gap above the base line are about half of what they were. */
+.ftr-edge{height:clamp(28px,3.4vw,52px)}
+.ftr::after{top:calc(clamp(28px,3.4vw,52px) - 1px)}
+.ftr::before{content:"The Breez";position:absolute;left:50%;bottom:-.2em;z-index:0;translate:-50% 0;white-space:nowrap;pointer-events:none;
+  font:400 clamp(4.6rem,14.5vw,15rem)/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:rgba(234,240,232,.05)}
+.ftr-grid{grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,.75fr)) minmax(0,1.2fr);gap:24px var(--gap);padding-top:clamp(36px,4vw,56px)}
+.ftr-brand{gap:12px}
+.ftr-brand p{font-size:1.08rem;max-width:26ch;color:#D9E2DA}
+.ftr .label{margin-bottom:6px;font-size:.66rem;letter-spacing:.24em}
+.ftr ul{gap:0}
+.ftr-nav a,.ftr-contact li a{padding:6px 0;font-size:.94rem}
+.ftr-contact li{font-size:.94rem;padding:6px 0}
+.ftr-social{margin-top:10px;gap:8px}
+.ftr-social a{width:40px;height:40px}
+.ftr-base{margin-top:clamp(28px,3.4vw,44px);padding-top:14px;font-size:.78rem;border-top:1px solid rgba(233,239,231,.12)}
+@media (max-width:1100px){ .ftr-grid{grid-template-columns:repeat(3,minmax(0,1fr))} .ftr-brand{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:end;gap:6px 28px} }
+.ftr-base a{display:inline-block;padding:10px 0;margin:-10px 0}
+@media (max-width:760px){
+  .ftr::before{font-size:17.5vw;letter-spacing:.04em;bottom:60px}
+  .ftr-grid{grid-template-columns:1fr 1fr;gap:22px 16px;padding-top:28px}
+  .ftr-brand{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;gap:6px 18px}
+  .ftr-brand p{font-size:1rem}
+  .ftr-nav,.ftr-contact{grid-column:1/-1}
+  .ftr-nav:nth-of-type(2){margin-top:-18px}
+  .ftr-nav ul,.ftr-contact ul{display:flex;flex-wrap:wrap;gap:0 20px}
+  .ftr-nav a,.ftr-contact li a{padding:9px 0}
+  .ftr-contact li{padding:0;align-self:center}
+  .ftr-contact li:last-child{flex-basis:100%;padding:4px 0 0}
+  .ftr-base{margin-top:22px;gap:6px;padding-bottom:70px}
+}
