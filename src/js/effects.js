@@ -671,8 +671,10 @@
 
   /* the film at the top of the page */
   const loadImg = (k) => { const im = slides[k].querySelector('img'); im.loading = 'eager'; return im.complete ? Promise.resolve() : new Promise((r) => { im.onload = im.onerror = r; }); };
+  let fading = false;                                       // one cross-fade always completes before the next begins
   const show = (k) => loadImg(k).then(() => {
-    if (k === i) return;
+    if (k === i || fading) return;
+    fading = true; setTimeout(() => { fading = false; }, 2300);
     slides[i].classList.remove('on'); slides[i].setAttribute('aria-hidden', 'true');
     slides[k].classList.add('on', 'run'); slides[k].removeAttribute('aria-hidden');
     const old = slides[i]; setTimeout(() => old.classList.remove('run'), 2400); i = k; });
@@ -709,6 +711,27 @@
   addEventListener('scroll', req, { passive: true });
   addEventListener('resize', () => { measure(); frame(); });
   measure(); frame();
+
+  /* the scene never rests half-played: when scrolling pauses inside it, it glides on to the nearer finished state,
+     in the direction the visitor was going. Any new touch, wheel or key stops the glide at once. */
+  let lastY = scrollY, dir = 1, idle = 0, touching = false, gliding = false;
+  const ends = () => { const top = hero.getBoundingClientRect().top + scrollY; return [top, top + hero.offsetHeight - stage.offsetHeight]; };
+  const settle = () => {
+    if (reduce || touching) return;
+    const [a, b] = ends(); if (b <= a) return;
+    const p = (scrollY - a) / (b - a); if (p <= 0.02 || p >= 0.98) { gliding = false; return; }
+    const to = (dir > 0 ? p > 0.12 : p > 0.88) ? b : a;       // a small nudge down plays it through; a small nudge up returns
+    gliding = true; scrollTo({ top: to, behavior: 'smooth' });
+  };
+  addEventListener('scroll', () => { const y = scrollY; if (y !== lastY) dir = y > lastY ? 1 : -1; lastY = y;
+    clearTimeout(idle); idle = setTimeout(() => { if (gliding) { gliding = false; return; } settle(); }, 220); }, { passive: true });
+  const stop = () => { gliding = false; clearTimeout(idle); };
+  addEventListener('touchstart', () => { touching = true; stop(); }, { passive: true });
+  addEventListener('touchend', () => { touching = false; clearTimeout(idle); idle = setTimeout(settle, 260); }, { passive: true });
+  addEventListener('wheel', stop, { passive: true }); addEventListener('keydown', stop);
+
+  /* a tap or click on the photograph at the top moves the film on, with the same cross-fade, and restarts its timer */
+  stage.addEventListener('click', (e) => { if (e.target.closest('a, button') || !atTop || slides.length < 2) return; show((i + 1) % slides.length); play(); });
 })();
 
 /* Gallery, the garden: photographs standing on the inside of a curve, after the supplied reference. The viewer sits
@@ -790,6 +813,45 @@
   addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => {
     const past = els.filter((el) => !el.classList.contains('rv-in') && el.getBoundingClientRect().bottom < 0);
     past.forEach((el) => { io.unobserve(el); el.style.setProperty('--rd', '0ms'); el.classList.add('rv-in'); });
+  }, 120); }, { passive: true });
+})();
+
+/* Meetings, below the opening: the Rooms entrance engine (elements wait just out of place and settle once, staggered in
+   reading order) with its own character: photographs open from the centre outwards like a curtain while easing from
+   1.06 to their own scale, and lead the words of their section by a beat; words rise a little further and slower.
+   Photographs inside a carousel move with their frame. No JS, no IntersectionObserver or reduced motion: all visible. */
+(function () {
+  const root = document.querySelector('main:has(.me-hero)'); if (!root) return;
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const els = [];
+  root.querySelectorAll(':scope > section:not(.me-hero)').forEach((sec) => {
+    sec.querySelectorAll('figure, [data-spaces]').forEach((f) => {
+      if (f.matches('.me-sp, .me-cf-img, .me-card') || (f.parentElement && f.parentElement.closest('[data-spaces], .mv-img'))) return;
+      f.classList.add('mv-img'); els.push(f);
+    });
+    const cf = sec.querySelector('.me-cf-img');
+    if (cf && !cf.parentElement.closest('.mv-img')) { cf.parentElement.classList.add('mv-img'); els.push(cf.parentElement); }
+    sec.querySelectorAll('h2, h3, p, li, form, dl, .me-acts, .me-card').forEach((el) => {
+      if (el.closest('.mv-img, figure, .mv-el') || !el.offsetWidth) return;
+      el.classList.add('mv-el'); els.push(el);
+    });
+  });
+  const show = (batch) => {
+    batch.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    let n = 0;
+    batch.filter((e) => e.classList.contains('mv-img')).forEach((el, k) => { el.style.setProperty('--rd', Math.min(k * 140, 420) + 'ms'); el.classList.add('mv-in'); });
+    batch.filter((e) => e.classList.contains('mv-el')).forEach((el) => { el.style.setProperty('--rd', Math.min(160 + n++ * 95, 760) + 'ms'); el.classList.add('mv-in'); });
+  };
+  const io = new IntersectionObserver((entries) => {
+    const batch = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+    batch.forEach((el) => io.unobserve(el));
+    if (batch.length) show(batch);
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+  els.forEach((el) => io.observe(el));
+  let t = 0;   // anything already scrolled past (a jump link, a fast flick) is shown at once
+  addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => {
+    els.filter((el) => !el.classList.contains('mv-in') && el.getBoundingClientRect().bottom < 0)
+       .forEach((el) => { io.unobserve(el); el.style.setProperty('--rd', '0ms'); el.classList.add('mv-in'); });
   }, 120); }, { passive: true });
 })();
 

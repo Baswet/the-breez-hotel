@@ -337,6 +337,25 @@ def next_band(slug):
     btns = ''.join(f'<a class="btn {c}" href="{u.replace("{TEL}", TEL)}"{" target=\"_blank\" rel=\"noopener\"" if u.startswith("https://wa.me") else ""}>{ICON[i] if i else ""}{l}</a>' for u, l, c, i in acts)
     return f'<section class="nx" aria-label="Next step"><div class="nx-in"><div><p class="nx-k">{k}</p><h2 class="nx-h">{h}</h2></div><div class="nx-acts">{btns}</div></div></section>'
 
+import re as _re
+# Meetings: large photographs drift gently with scroll ([data-pan], shared with the homepage); accents drift the other way
+ME_PAN = {'me-gd-main': '0.04', 'me-wed-main': '0.05', 'me-pano': '0.05', 'me-out-bg': '0.06', 'me-cat-a': '0.05', 'me-close-bg': '0.06',
+          'me-gd-arch': '-0.03', 'me-wed-side': '-0.04', 'me-cat-b': '-0.04'}
+def meetings_motion(doc):
+    """Meetings below the opening uses one entrance system (effects.js, "Meetings, below the opening"), so the older
+    per-element reveals are taken off here, and its large photographs are marked for the gentle scroll drift."""
+    a = doc.index('<main'); b = doc.index('</main>')
+    m = doc[a:b]
+    h = m.index('</section>') + len('</section>')          # the opening keeps its own choreography
+    rest = _re.sub(r'\s+data-(?:reveal|split|stagger)="[^"]*"', '', m[h:])
+    rest = _re.sub(r'\s+data-stagger(?=[\s>])', '', rest)
+    rest = _re.sub(r'class="([^"]*)"', lambda k: 'class="%s"' % ' '.join(c for c in k.group(1).split() if c != 'rv'), rest)
+    def pan(k):
+        f = next((ME_PAN[c] for c in k.group(1).split() if c in ME_PAN), None)
+        return k.group(0) if f is None or 'data-pan' in k.group(0) else k.group(0)[:-1] + f' data-pan="{f}">'
+    rest = _re.sub(r'<figure class="([^"]*)"[^>]*>', pan, rest)
+    return doc[:a] + m[:h] + rest + doc[b:]
+
 def page(slug, title, desc, body, og_img='images/og-image.jpg'):
     url = BASE_URL + ('' if slug == 'index' else f'{slug}.html')
     full = title if slug == 'index' else f'{title} · The Breez Hotel, Busia'
@@ -377,6 +396,7 @@ def page(slug, title, desc, body, og_img='images/og-image.jpg'):
 </body>
 </html>
 '''
+    if slug == 'meetings': doc = meetings_motion(doc)
     (OUT / href(slug)).write_text(doc, encoding='utf-8')
 
 def head(label, title, extra='', light=False, tag='h2'):
@@ -980,10 +1000,6 @@ def meetings():
             ('theatre', 'Theatre', 'hall-theatre-grey', 'Rows of chairs facing the screen, for talks, presentations and launches.'),
             ('banquet', 'Banquet', 'hall-banquet-red', 'Round tables dressed in your colours, for dinners, receptions and celebrations.')]
     OUT = ['courtyard-fountain-gazebos', 'courtyard-lawn-fountain', 'fountain-lawn-swing', 'garden-gazebo-roof', 'gazebo-cypress', 'walkway-cottages']   # the garden, played in place
-    FAC = [('Meeting halls', 'Indoor halls dressed for your event'), ('Projector &amp; screen', 'Set up in the halls'), ('Wi-Fi', 'For every delegate'),
-           ('Room set-ups', 'Classroom, theatre or banquet'), ('Food &amp; drink', 'Tea breaks, lunch, buffets and the bar, in flexible packages'),
-           ('Outdoor spaces', 'Lawns, gazebos, marquees and the courtyard fountain'), ('Rooms for delegates', 'Single, Double, Deluxe and King, subject to availability'),
-           ('Capacity', 'Depends on the hall and set-up, confirmed on enquiry')]
     spaces = ''.join(f'<figure class="mt2-sp me-sp{" on" if i == 0 else ""}">{img(k, "(max-width:760px) 100vw, 52vw")}</figure>' for i, k in enumerate(SPACES))
     conf_imgs = ''.join(f'<figure class="mt2-cf-img me-cf-img{" on" if i == 0 else ""}" data-conf="{key}">{img(k, "(max-width:760px) 100vw, 58vw")}</figure>' for i, (key, t, k, d) in enumerate(CONF))
     conf_tabs = ''.join(f'<button type="button" role="tab" aria-selected="{"true" if i == 0 else "false"}" data-conf="{key}" data-title="{t}" data-desc="{html.escape(d, quote=True)}"><span>0{i+1}</span>{t}</button>' for i, (key, t, k, d) in enumerate(CONF))
@@ -992,7 +1008,6 @@ def meetings():
     first = [k for i, k in enumerate(OUT) if tw[k] == k][:3]   # open on three different scenes
     strip = ''.join(f'<figure class="me-card">{img(k, "(max-width:760px) 44vw, 24vw")}</figure>' for k in first)
     strip_list = json.dumps([{'s': IMAGES[k]['rel'], 'a': ALT.get(k, ''), 'g': IMAGES[tw[k]]['rel']} for k in OUT], ensure_ascii=False)
-    fac = ''.join(f'<li><span class="me-fn">0{i+1}</span><b>{t}</b><span class="me-fd">{d}</span></li>' for i, (t, d) in enumerate(FAC))
     words = ''.join(f'<span>{w}</span>' for w in ['Conferences', 'Weddings', 'Training', 'Ruracio', 'Workshops', 'Garden parties'])
     HERO = ['hall-banquet-gold', 'cottage-courtyard-swing']   # the hotel's own photographs; the hall leads and is the one that settles into the composition
     hero_slides = ''.join(f'<figure class="me-ph me-hs{" on" if i == 0 else ""}"{"" if i == 0 else " aria-hidden=\"true\""}>{img(k, "100vw", i == 0)}</figure>' for i, k in enumerate(HERO))
@@ -1117,12 +1132,6 @@ def meetings():
     <p class="me-small">Photographed at The Breez.</p>
   </div>
 </section>
-
-<section class="me-fac" aria-labelledby="fac-h">
-  <div class="me-fac-head">{vert('facilities', 'me-vert--s')}<div>{tier('facilities', '08')}<h2 id="fac-h" class="me-h2" data-split="lines">What every event can use</h2></div></div>
-  <ol class="me-fac-list" data-stagger>{fac}</ol>
-</section>
-
 <section class="me-enq" aria-labelledby="enq-h">
   <div class="me-enq-copy rv">
     {tier('enquiry', '09')}
