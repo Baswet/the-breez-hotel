@@ -793,15 +793,22 @@ def rooms():
         if d['Breakfast'].startswith('Included'): f.append('Breakfast included')
         return ' &middot; '.join(f)
     ORDER = ('single', 'double', 'deluxe', 'king')
+    def art(name, cls, pan='0.04', glide='r'):
+        return (f'<figure class="rp-art {cls}" aria-hidden="true" data-pan="{pan}" data-glide="{glide}">'
+                f'<img src="images/rooms-art/{name}.svg" alt="" loading="lazy" decoding="async"></figure>')
 
     # 02 our rooms, as the reference's numbered services
     SVC = {'single': 'bed-detail', 'double': 'room-four-poster-2', 'deluxe': 'room-grey-bedding', 'king': 'room-fridge-tv'}
     svc = ''.join(f'''<article class="rp-s rp-s--{"a" if i % 2 == 0 else "b"}" aria-labelledby="s-{k}-h">
+    <span class="rp-mg" aria-hidden="true"><b>{i + 1:02d}</b>{ROOMS[k]["Room"]}</span>
     <div class="rp-s-text" data-glide="{"l" if i % 2 == 0 else "r"}"><h3 id="s-{k}-h" class="rp-s-name">{ROOMS[k]["Room"]}</h3><p>{SAY[k]}</p><a class="rp-more" href="#{k}">The room in detail</a></div>
     <div class="rp-s-media" data-glide="{"r" if i % 2 == 0 else "l"}"><span class="rp-frame" aria-hidden="true"></span><span class="rp-n" aria-hidden="true">{i + 1:02d}</span>{ph(SVC[k], "rp-s-ph", "(max-width:760px) 100vw, 38vw")}</div>
   </article>''' for i, k in enumerate(ORDER))
     our = f'''<section class="rp-our" aria-labelledby="our-h">
   {rp_head('our-h', 'Room details as listed<br>on Booking.com; reception<br>confirms room and rate', 'Our', 'rooms')}
+  <div class="rp-shadow" aria-hidden="true"></div>
+  {art('palm-frond', 'rp-art--frond', '-0.05')}
+  {art('arcade', 'rp-art--arcade', '0.04')}
   {svc}
   <div class="rp-our-cta" data-glide="l">{rp_btn('book.html', 'Request a booking')}</div>
 </section>'''
@@ -816,9 +823,14 @@ def rooms():
         return f'{r}<small>{"confirmed by reception" if r == "On request" else "per night, as listed"}</small>'
     def project(i, k):
         a, b, c = PF[k]; v = 'a' if i % 2 == 0 else 'b'
-        return f'''<article class="rp-p rp-p--{v}" id="{k}" aria-labelledby="{k}-h">
+        extra = {'single': '<div class="rp-wash rp-wash--sage" aria-hidden="true"></div>' + art('sprig', 'rp-art--sprig-s', '-0.04', 'l'),
+                 'double': art('arcade', 'rp-art--arcade-d', '0.03'),
+                 'deluxe': '<div class="rp-wash rp-wash--sand" aria-hidden="true"></div>' + art('sprig', 'rp-art--sprig-d', '-0.05'),
+                 'king': '<div class="rp-band" aria-hidden="true"></div>' + art('palm-frond', 'rp-art--frond-k', '-0.05')}[k]
+        return f'''<article class="rp-p rp-p--{v} rp-p--{k}" id="{k}" aria-labelledby="{k}-h">
+    {extra}
     <span class="rp-p-frame rp-p-frame--1" aria-hidden="true"></span><span class="rp-p-frame rp-p-frame--2" aria-hidden="true"></span>
-    <div class="rp-p-text" data-glide="{"r" if v == "a" else "l"}"><h3 id="{k}-h" class="rp-p-name">{ROOMS[k]["Room"]}</h3><p class="rp-p-say">{SAY[k]}</p><p class="rp-p-facts">{facts(k)}</p>{req(k)}</div>
+    <div class="rp-p-text" data-glide="{"r" if v == "a" else "l"}"><p class="rp-p-k">Room <i>No.</i> {i + 1:02d} &middot; sleeps {ROOMS[k]["Sleeps"].split()[0]}</p><h3 id="{k}-h" class="rp-p-name">{ROOMS[k]["Room"]}</h3><p class="rp-p-say">{SAY[k]}</p><p class="rp-p-facts">{facts(k)}</p>{req(k)}</div>
     <dl class="rp-meta" data-glide="r"><div><dt>bed</dt><dd>{ROOMS[k]["Bed"]}</dd></div><div><dt>sleeps</dt><dd>{ROOMS[k]["Sleeps"]}</dd></div><div class="rp-rate"><dt>rate</dt><dd>{rate(k)}</dd></div></dl>
     <span class="rp-n rp-n--p" aria-hidden="true" data-glide="r">{i + 1:02d}</span>
     <div class="rp-p-a" data-glide="{"l" if v == "a" else "r"}">{ph(a, "", "(max-width:760px) 100vw, 28vw")}</div>
@@ -834,6 +846,7 @@ def rooms():
     # 06 the closing, as the reference's final photograph
     closing = f'''<section class="rp-close" aria-labelledby="close-h">
   <figure class="rp-close-ph">{img('room-four-poster-window', '100vw')}</figure>
+  {art('palm-frond', 'rp-art--close', '-0.04', 'l')}
   <div class="rp-close-in">
     <p class="rp-close-aside" data-glide="l">Tell reception<br>your dates and the<br>room you would like</p>
     <h2 id="close-h" class="rp-close-h" data-glide="r"><span>Stay</span><span>a little</span><span>longer</span></h2>
@@ -1353,7 +1366,8 @@ def main():
             s = ROOT / ('assets/' + m['rel'] + f'-{w}.webp'); dst = OUT / (m['rel'] + f'-{w}.webp')
             if w == 2400 and not s.exists(): continue
             dst.parent.mkdir(parents=True, exist_ok=True); shutil.copy(s, dst)
-    shutil.copytree(ROOT / 'assets/images/botanical', OUT / 'images/botanical')   # original renders, tools/make_botanical.py
+    shutil.copytree(ROOT / 'assets/images/botanical', OUT / 'images/botanical')
+    shutil.copytree(ROOT / 'assets/images/rooms-art', OUT / 'images/rooms-art')   # original drawings, tools/make_rooms_art.py   # original renders, tools/make_botanical.py
     og_image()
     (OUT / 'favicon.svg').write_text(FAVICON)
     (OUT / '.nojekyll').write_text('')
