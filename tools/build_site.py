@@ -564,18 +564,30 @@ def editorial():
   </div>
   <div class="mm-cols">{tiles}</div>
   </div>
-  <div class="mm-next">
-    <p class="mm-next-k">The Breez is a place to</p>
-    <div class="mm-next-band">
-      <div class="mm-next-in">
-        <p class="mm-word" data-words aria-label="The Breez is a place to unwind, gather, celebrate, discover and belong">{words}</p>
-        <ul class="mm-list">{links}</ul>
-        <figure class="mm-next-ph">{img('pool-garden-view', '(max-width:900px) 100vw, 60vw')}</figure>
-      </div>
-    </div>
-  </div>
 </section>'''
-    return karibu + '\n' + story_sec
+
+    # "The Breez is a place to unwind", after the Four Seasons Residences reference by Paul Muzychko
+    # (design-references/homepage/unwind-primary-reference.png): a three-line capital title on the left whose
+    # italic last line runs over a portrait photograph; a smaller photograph over its upper right corner and an
+    # arched one over its lower left; a single rule and the link line at the foot. The four moments are the link
+    # line: each one brings its own photograph into the main frame.
+    UWK = [('01', 'The quiet of morning', 'Dining', 'dining.html', 'buffet-decor'),
+           ('02', 'The brightness of afternoon', 'Pools', 'pools.html', 'pool-top-down'),
+           ('03', 'The art of coming together', 'Meetings', 'meetings.html', 'tent-wedding-setup'),
+           ('04', 'The beauty of evening', 'Rooms', 'rooms.html', 'room-net-portrait')]
+    uw_main = ''.join(f'<a class="uw-slide{" on" if i == 0 else ""}" href="{u}" data-uw-slide tabindex="-1" aria-hidden="{"false" if i == 0 else "true"}">{img(k, "(max-width:760px) 64vw, 30vw")}</a>' for i, (n, ttl, lab, u, k) in enumerate(UWK))
+    uw_links = ''.join(f'<li><a href="{u}" data-uw-go="{i}"{" class=\"on\"" if i == 0 else ""}><span class="uw-n">{n}</span><span class="uw-t">{ttl}</span><span class="uw-l">{lab}</span></a></li>' for i, (n, ttl, lab, u, k) in enumerate(UWK))
+    unwind = f'''<section class="uw" data-uw aria-labelledby="uw-h">
+  <div class="uw-stage">
+    <p class="uw-k">Four moments</p>
+    <h2 class="uw-h" id="uw-h"><span>The Breez</span> <span>is a place</span> <em>to unwind</em></h2>
+    <div class="uw-main">{uw_main}</div>
+    <figure class="uw-tr">{img('tower-and-terrace-tall', '(max-width:760px) 34vw, 15vw')}</figure>
+    <figure class="uw-bl">{img('fountain-seating', '(max-width:760px) 34vw, 14vw')}</figure>
+  </div>
+  <ul class="uw-bar" aria-label="Four moments at The Breez">{uw_links}</ul>
+</section>'''
+    return karibu + '\n' + story_sec + '\n' + unwind
 
 EXP_SPANS = [5, 3, 4, 3, 4, 5, 4, 5, 3, 5, 3, 4]          # 12-column mosaic rhythm (rows 5-3-4, 3-4-5, 4-5-3, 5-3-4), used by the gallery archive
 EXP_ICONS = {

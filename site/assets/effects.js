@@ -554,14 +554,6 @@
   const pans = [...document.querySelectorAll('[data-pan]')].map((el) => ({ el, f: parseFloat(el.dataset.pan) || 0, img: el.querySelector('img') })).filter((p) => p.img);
   pans.forEach((p) => { p.img.style.scale = String(1 + Math.abs(p.f) * 2.2); });
   const hero = document.querySelector('[data-hero-pan]'), heroImg = hero && hero.querySelector('img');
-  const wel = document.querySelector('[data-welcome]');
-  let W = null;
-  if (wel) {
-    const copy = wel.querySelector('.ed-k-copy'), ph = wel.querySelector('.ed-k-ph'), labels = wel.querySelectorAll('.ed-xp-prog span'), prog = wel.querySelector('.ed-xp-prog');
-    W = { copy, ph, labels, prog, D: 0 };
-    const measure = () => { W.copy.style.translate = ''; W.D = small() ? 0 : Math.max(0, W.ph.offsetTop - W.copy.offsetTop - W.copy.offsetHeight * 0.05); };
-    measure(); addEventListener('resize', measure);
-  }
   let raf = 0;
   const draw = () => {
     raf = 0; const vh = innerHeight, k = small() ? 0.55 : 1;
@@ -573,16 +565,6 @@
     if (heroImg) {
       const r = hero.getBoundingClientRect(), t = cl(-r.top / Math.max(1, r.height));
       heroImg.style.translate = `0 ${(t * 18 * k).toFixed(2)}%`; heroImg.style.scale = String(1 + t * 0.06);
-    }
-    if (W) {
-      const r = W.ph.getBoundingClientRect();
-      const rev = io(cl((vh * 1.02 - r.top) / (r.height * 0.95)));            // lower photograph uncovered upwards
-      W.ph.style.clipPath = `inset(${((1 - rev) * 100).toFixed(2)}% 0 0 0)`;
-      const q = small() ? 0 : io(cl((vh * 0.78 - r.top) / (vh * 0.5)));       // writings settle onto it
-      W.copy.style.translate = `0 ${(q * W.D).toFixed(1)}px`;
-      W.copy.style.setProperty('--q', q.toFixed(3)); W.ph.style.setProperty('--q', q.toFixed(3));
-      W.prog.style.setProperty('--pp', (rev * 0.5 + q * 0.5).toFixed(3));
-      W.labels[0].classList.toggle('on', q < 0.5); W.labels[1].classList.toggle('on', q >= 0.5);
     }
   };
   const req = () => { if (!raf) raf = requestAnimationFrame(draw); };
@@ -600,15 +582,21 @@
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(run); }, { passive: true }); addEventListener('resize', run); run();
 })();
 
-/* The many moods: "The Breez is a place to ..." rotating word (one at a time,
-   fixed line box so nothing shifts; pauses off-screen; static if reduced motion). */
+/* "The Breez is a place to unwind": the four moments bring their photograph into the main frame on hover and
+   focus; while the section is in view and untouched it moves on by itself about every five seconds. */
 (() => {
-  const box = document.querySelector('[data-words]'); if (!box) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const w = [...box.children]; let i = 0, t = 0, vis = false;
-  const step = () => { const cur = w[i]; i = (i + 1) % w.length; cur.classList.remove('on'); cur.classList.add('out'); w[i].classList.remove('out'); w[i].classList.add('on'); setTimeout(() => cur.classList.remove('out'), 1100); };
-  const run = () => { clearInterval(t); if (vis && !document.hidden) t = setInterval(step, 2600); };
-  new IntersectionObserver(([en]) => { vis = en.isIntersecting; run(); }, { threshold: 0.3 }).observe(box);
+  const root = document.querySelector('[data-uw]'); if (!root) return;
+  const slides = [...root.querySelectorAll('[data-uw-slide]')], links = [...root.querySelectorAll('[data-uw-go]')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0, t = 0, vis = false, hold = false;
+  const show = (k) => { i = (k + slides.length) % slides.length;
+    slides.forEach((s, n) => { s.classList.toggle('on', n === i); s.setAttribute('aria-hidden', String(n !== i)); });
+    links.forEach((l, n) => l.classList.toggle('on', n === i)); };
+  const run = () => { clearInterval(t); if (!reduce && vis && !hold && !document.hidden) t = setInterval(() => show(i + 1), 5200); };
+  links.forEach((l, n) => { l.addEventListener('mouseenter', () => { hold = true; show(n); run(); }); l.addEventListener('focus', () => { hold = true; show(n); run(); }); });
+  root.querySelector('.uw-bar').addEventListener('mouseleave', () => { hold = false; run(); });
+  root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) { hold = false; run(); } });
+  if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { vis = en.isIntersecting; run(); }, { threshold: 0.3 }).observe(root);
   document.addEventListener('visibilitychange', run);
 })();
 
