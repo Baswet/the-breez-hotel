@@ -605,7 +605,6 @@ def home():
     <div class="hs-actions"><a class="hb-btn hb-btn--gold" href="book.html">Book your stay</a><a class="hs-link" href="about.html">Explore the hotel <span aria-hidden="true">&rarr;</span></a></div>
   </div>
 </section>
-<div class="mq" data-marquee aria-label="Karibu. Stay, swim, dine, meet and celebrate at The Breez."><div class="mq-track"><span>Karibu</span><span>Stay</span><span>Swim</span><span>Dine</span><span>Meet</span><span>Celebrate</span></div></div>
 
 {signature_sec()}
 
