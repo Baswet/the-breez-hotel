@@ -1733,3 +1733,70 @@ main:has(.dn-hero){--dn-espresso:#2A1D16;--dn-ink:#33251C;--dn-caramel:#B7774A;-
 .mv-img.mv-in:not([data-pan]) img{scale:1}
 @media (max-width:760px){.mv-el{translate:0 14px}.mv-img{clip-path:inset(0 5% 0 5%)}}
 @media (prefers-reduced-motion:reduce){.me-stage,.me-scroll{animation:none}}
+
+/* ===== ROOMS: art direction (29 Nov). The page keeps its structure; the margins, photographs and backgrounds are
+   elevated after the references in design-references/rooms/README.md (Fennelhurst's fine botanical drawing in the
+   margin, Harlenbrook's layered photographs, leaf shadow and vertical marginalia, the architectural sketch with its
+   construction lines running out, Fieldwork's single crossing branch). All drawings are original
+   (tools/make_rooms_art.py). Positions are in vw like the rest of the page. */
+.rp-art{position:absolute;margin:0;pointer-events:none;z-index:0}
+.rp-art img{display:block;width:100%;height:100%;object-fit:contain}
+/* Our rooms: a soft leaf shadow over the top, numbered vertical marginalia, a palm frond and an arcade in the margins */
+.rp-our{position:relative}
+.rp-shadow{position:absolute;left:0;top:0;width:62vw;height:42vw;pointer-events:none;z-index:0;opacity:.13;mix-blend-mode:multiply;
+  background:url("../images/rooms-art/leaf-shadow.svg") 0 0/100% auto no-repeat}
+.rp-our > *:not(.rp-shadow):not(.rp-art){position:relative;z-index:1}
+.rp-our .rp-s{position:relative}
+.rp-mg{position:absolute;left:-3.1vw;top:3vw;z-index:2;display:flex;align-items:center;gap:10px;writing-mode:vertical-rl;transform:rotate(180deg);
+  font:500 clamp(9px,.66vw,11px)/1 var(--rp-sans);letter-spacing:.22em;text-transform:uppercase;color:var(--rp-soft)}
+.rp-mg b{font:italic 400 clamp(13px,1vw,16px)/1 var(--f-display);letter-spacing:0;color:var(--rp-brown)}
+.rp-mg::before{content:"";width:1px;height:2.4vw;background:currentColor;opacity:.4}
+.rp-art--frond{left:83vw;top:14vw;width:15vw;height:44vw;opacity:.5}
+.rp-art--arcade{left:79vw;top:70vw;width:30vw;height:19vw;opacity:.55}
+/* Inside the rooms: the editorial number over each name */
+.rp-p-k{margin:0 0 .9vw;font:500 clamp(10px,.72vw,12px)/1 var(--rp-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--rp-soft)}
+.rp-p-k i{font:italic 400 1.35em/1 var(--f-display);letter-spacing:0;text-transform:none;color:var(--rp-brown)}
+.rp-p .rp-ph img{transition:scale 1.8s cubic-bezier(.22,.61,.36,1)}
+.rp-p .rp-ph:hover img{scale:1.03}
+.rp-wash{position:absolute;pointer-events:none;z-index:0;background:center/100% 100% no-repeat}
+.rp-wash--sage{background-image:url("../images/rooms-art/wash-sage.svg")}
+.rp-wash--sand{background-image:url("../images/rooms-art/wash-sand.svg")}
+/* 01 Standard Single, delicate: a sprig over the tall photograph's edge, a sage wash behind the pair, the middle
+   photograph lifted over the tall one (Harlenbrook's overlap) */
+.rp-p--single .rp-wash{left:30vw;top:12vw;width:66vw;height:34vw}
+.rp-p--single .rp-p-b{z-index:2;translate:-2.6vw 2.2vw;box-shadow:0 0 0 .55vw var(--rp-bg)}
+.rp-art--sprig-s{left:-6.4vw;top:23vw;width:17vw;height:17vw;opacity:.62;z-index:3;rotate:-8deg}
+/* 02 Double Room, architectural: the tall photograph becomes an arched window over the arcade drawing */
+.rp-p--double .rp-p-a .rp-ph{border-radius:13.85vw 13.85vw 0 0}
+.rp-p--double .rp-p-frame--2{border-radius:15.75vw 15.75vw 0 0;height:22vw}
+.rp-art--arcade-d{left:50vw;top:-3vw;width:58vw;height:37vw;opacity:.5}
+/* 03 Deluxe Room, organic: a curved outer corner, a sand wash and the branch crossing in from the margin */
+.rp-p--deluxe .rp-p-b .rp-ph{border-top-left-radius:46% 72%}
+.rp-p--deluxe .rp-wash{left:22vw;top:9vw;width:52vw;height:38vw}
+.rp-art--sprig-d{left:84vw;top:-10vw;width:20vw;height:20vw;opacity:.6;scale:-1 1}
+/* 04 King Room, the fullest: a warm band edge to edge with a leaf shadow, a frond in the margin, the bathroom
+   photograph lifted over the tall one */
+.rp-band{position:absolute;left:-4.4vw;right:-4.4vw;top:-4vw;bottom:-5vw;z-index:0;pointer-events:none;
+  background:url("../images/rooms-art/leaf-shadow.svg") 100% 0/62% auto no-repeat,linear-gradient(180deg,#F0E9DD,#EAE1D3)}
+.rp-p--king .rp-p-c{z-index:2;translate:3vw -2.4vw;box-shadow:0 0 0 .55vw #EBE2D4}
+.rp-art--frond-k{left:88vw;top:-12vw;width:12vw;height:36vw;opacity:.45;rotate:14deg}
+/* the close: a pale frond over the corner of the photograph */
+.rp-art--close{left:-5vw;bottom:-16vw;width:18vw;height:52vw;z-index:1;opacity:.2;filter:brightness(0) invert(1);rotate:-18deg}
+@media (max-width:1000px){
+  .rp-mg{left:-3.6vw}
+}
+@media (max-width:760px){
+  /* phones: the artwork steps back to one quiet piece per room; photographs stay prominent */
+  .rp-mg,.rp-art--frond,.rp-art--arcade,.rp-art--frond-k{display:none}
+  .rp-shadow{width:100%;height:70vw;opacity:.1}
+  .rp-p-k{margin-bottom:8px}
+  .rp-p--single .rp-p-b,.rp-p--king .rp-p-c{translate:none;box-shadow:none}
+  .rp-wash{inset:30% -6% auto -6% !important;width:auto !important;height:70% !important}
+  .rp-art--sprig-s{left:auto;right:-8px;top:-30px;width:110px;height:110px;z-index:3}
+  .rp-art--sprig-d{left:auto;right:-10px;top:-40px;width:120px;height:120px}
+  .rp-art--arcade-d{left:-10%;top:auto;bottom:-6%;width:120%;height:60vw;opacity:.35}
+  .rp-p--double .rp-p-a .rp-ph{border-radius:46vw 46vw 0 0}
+  .rp-band{left:calc(-1 * var(--pad));right:calc(-1 * var(--pad));top:-24px;bottom:-24px}
+  .rp-art--close{width:46vw;height:90vw;bottom:-20vw;opacity:.22}
+}
+@media (prefers-reduced-motion:reduce){.rp-p .rp-ph img{transition:none}}
