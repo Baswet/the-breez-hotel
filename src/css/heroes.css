@@ -1711,6 +1711,9 @@ main:has(.dn-hero){--dn-espresso:#2A1D16;--dn-ink:#33251C;--dn-caramel:#B7774A;-
 .uw-k{position:absolute;left:12.7%;top:11.5%;z-index:3;margin:0;font:700 .66rem/1.2 var(--f-text);letter-spacing:.26em;text-transform:uppercase;color:#5A554C}
 .uw-h{position:absolute;left:12.7%;top:20%;z-index:3;margin:0;font:400 min(4.7vw,76px)/1.12 var(--f-display);letter-spacing:.01em;text-transform:uppercase;color:var(--uw-ink);pointer-events:none}
 .uw-h span,.uw-h em{display:block}
+/* the title passes under the photograph; an ivory copy, cut to the photograph's edge, carries the letters across it */
+.uw-h{width:50%;z-index:0}
+.uw-h--over{z-index:3;color:#F6F1E7;clip-path:inset(-10% -10% -10% 45.8%);text-shadow:0 1px 16px rgba(20,18,14,.38)}
 .uw-h em{font-style:italic}
 .uw-main{position:absolute;left:35.6%;top:11.8%;width:28.4%;height:76.3%;z-index:1;overflow:hidden;background:#DED7CB}
 .uw-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s var(--ease)}
@@ -1732,7 +1735,7 @@ main:has(.dn-hero){--dn-espresso:#2A1D16;--dn-ink:#33251C;--dn-caramel:#B7774A;-
 .uw-bar a.on .uw-l,.uw-bar a:hover .uw-l,.uw-bar a:focus-visible .uw-l{background-size:100% 1px}
 @media (max-width:1000px){
   .uw-stage{aspect-ratio:1009/620}
-  .uw-k{top:6%}.uw-h{top:13%;font-size:5vw}
+  .uw-k{top:6%}.uw-h{top:13%;font-size:5vw}.uw-h--over{clip-path:inset(-10% -10% -10% 50.6%)}
   .uw-main{top:10%;height:80%;left:38%;width:32%}
   .uw-tr{left:66%;width:17%;height:34%}
   .uw-bl{left:24%;top:66%;width:16%;height:34%}
@@ -1745,7 +1748,9 @@ main:has(.dn-hero){--dn-espresso:#2A1D16;--dn-ink:#33251C;--dn-caramel:#B7774A;-
   .uw-stage{aspect-ratio:auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding:0 var(--pad) 28px}
   .uw-k,.uw-h,.uw-main,.uw-tr,.uw-bl{position:relative;left:auto;top:auto;width:auto;height:auto}
   .uw-k{grid-column:1/-1;grid-row:1}
-  .uw-h{grid-column:1/-1;grid-row:2;margin:14px 0 -.55em;font-size:clamp(2.3rem,10.4vw,3.3rem);z-index:3}
+  .uw-h{grid-column:1/-1;grid-row:2;margin:14px 0 -.55em;width:auto;font-size:clamp(2.3rem,10.4vw,3.3rem);z-index:3}
+  .uw-h em{text-shadow:0 0 14px rgba(238,233,225,.9),0 0 3px rgba(238,233,225,.9)}
+  .uw-h--over{display:none}
   .uw-main{grid-column:2/10;grid-row:3;aspect-ratio:3/4;margin-top:0}
   .uw-tr{grid-column:8/13;grid-row:3;align-self:start;aspect-ratio:3/4;margin-top:30%}
   .uw-bl{grid-column:1/5;grid-row:3;align-self:end;aspect-ratio:3/4;margin:0 0 -28px -6px;border-radius:50% 50% 0 0 / 38% 38% 0 0}

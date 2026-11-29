@@ -581,6 +581,7 @@ def editorial():
   <div class="uw-stage">
     <p class="uw-k">Four moments</p>
     <h2 class="uw-h" id="uw-h"><span>The Breez</span> <span>is a place</span> <em>to unwind</em></h2>
+    <p class="uw-h uw-h--over" aria-hidden="true"><span>The Breez</span> <span>is a place</span> <em>to unwind</em></p>
     <div class="uw-main">{uw_main}</div>
     <figure class="uw-tr">{img('tower-and-terrace-tall', '(max-width:760px) 34vw, 15vw')}</figure>
     <figure class="uw-bl">{img('fountain-seating', '(max-width:760px) 34vw, 14vw')}</figure>
