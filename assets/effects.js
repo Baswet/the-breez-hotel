@@ -279,12 +279,6 @@
     slides.forEach((s, k) => s.setAttribute('aria-hidden', String(k !== 0)));
   });
 
-  /* marquee: duplicate content for a seamless loop; pause when off-screen */
-  document.querySelectorAll('[data-marquee]').forEach((m) => {
-    const track = m.querySelector('.mq-track'); track.innerHTML += track.innerHTML;
-    track.querySelectorAll('span').forEach((s, i) => { if (i >= track.children.length / 2) s.setAttribute('aria-hidden', 'true'); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => m.classList.toggle('run', e.isIntersecting)).observe(m);
-  });
 })();
 
 /* ==========================================================================
