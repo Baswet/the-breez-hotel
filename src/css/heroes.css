@@ -1800,3 +1800,19 @@ main:has(.dn-hero){--dn-espresso:#2A1D16;--dn-ink:#33251C;--dn-caramel:#B7774A;-
   .rp-art--close{width:46vw;height:90vw;bottom:-20vw;opacity:.22}
 }
 @media (prefers-reduced-motion:reduce){.rp-p .rp-ph img{transition:none}}
+
+/* ===== GALLERY typography (29 Nov), direction B in design-references/gallery/README.md: chapter numbers in italic
+   serif with an em dash and tracked capitals; a deliberate two-line title in tight leading; the link as an invitation
+   in italic serif. Words and type only: layout, colours and spacing are unchanged. */
+.p-gallery .ch-n{font:italic 400 1.95em/1 var(--f-display);letter-spacing:0;text-transform:none;vertical-align:-.18em}
+.p-gallery .ch-d{margin:0 .7em;font-weight:400;letter-spacing:0;opacity:.7}
+.p-gallery .gh-k{font-size:10px;letter-spacing:.32em;margin-bottom:18px}
+.p-gallery .gh-h{font:300 clamp(3rem,1.2rem + 4.6vw,6.6rem)/.9 var(--f-display);letter-spacing:-.018em}
+.p-gallery .gh-h span:not(.sr-only),.p-gallery .gh-h em{display:block}
+.p-gallery .gh-h em{font-style:italic;font-weight:400;padding-left:.42em;color:var(--gh-champ)}
+.p-gallery .gh-sub{margin-top:22px;max-width:40ch;font:400 clamp(1.04rem,.98rem + .3vw,1.24rem)/1.55 var(--f-display);color:rgba(246,240,230,.82)}
+.p-gallery .gh-btn{font:italic 400 1.08rem/1 var(--f-display);letter-spacing:.01em;text-transform:none}
+.p-gallery .lq-head h2,.p-gallery .archive-head h2{font-weight:400;letter-spacing:-.012em}
+.p-gallery .gc-h{font-weight:300;letter-spacing:-.012em}
+.p-gallery .lq-caps p{font-weight:400;letter-spacing:.005em}
+@media (max-width:760px){.p-gallery .gh-h{font-size:clamp(2.8rem,13vw,3.6rem)}.p-gallery .gh-h em{padding-left:.3em}}

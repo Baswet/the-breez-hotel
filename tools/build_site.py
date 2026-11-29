@@ -1179,8 +1179,8 @@ def gallery():
     gx_frames = ''.join(f'<figure class="gx-f" style="--s:{EXP_SPANS[i]}"><img class="on" src="{IMAGES[k]["rel"]}-800.webp" alt="{html.escape(ALT.get(k, ""), quote=True)}" loading="lazy" decoding="async" data-k="{IMAGES[k]["rel"]}"></figure>'
                         for i, k in enumerate(GX0))
     chips = '<button type="button" data-filter="all" aria-pressed="true">All</button>' + ''.join(f'<button type="button" data-filter="{c}" aria-pressed="false">{CAT_LABEL[c]}</button>' for c in cats if any(IMAGES[k]['cat'] == c for k in items))
-    LQ = [('pool-garden-view', 'The pool court and the guest wing'), ('hall-banquet-gold', 'A banquet hall dressed in gold'), ('room-grey-bedding', 'A room made up for the night'),
-          ('marquee-lawn', 'A marquee on the lawn'), ('pool-lawn-view', 'Water, lawn and shade'), ('main-building-facade', 'The main building')]
+    LQ = [('pool-garden-view', 'The pool court, beneath the guest wing'), ('hall-banquet-gold', 'A banquet hall dressed in gold'), ('room-grey-bedding', 'A room made up for the night'),
+          ('marquee-lawn', 'A marquee raised on the lawn'), ('pool-lawn-view', 'Water, lawn and shade'), ('main-building-facade', 'The main building, under a clear sky')]
     for k, *_ in LQ: USED.add(k)
     lq_imgs = ''.join(f'<img src="{IMAGES[k]["rel"]}-1600.webp" srcset="{IMAGES[k]["rel"]}-800.webp 800w, {IMAGES[k]["rel"]}-1600.webp 1600w" sizes="(max-width:760px) 100vw, 1320px" alt="{html.escape(ALT[k], quote=True)}" width="{IMAGES[k]["w"]}" height="{IMAGES[k]["h"]}" decoding="async"{"" if i == 0 else " loading=lazy"}>' for i, (k, c) in enumerate(LQ))
     lq_caps = ''.join(f'<p data-cap{" class=on" if i == 0 else ""}>{c}</p>' for i, (k, c) in enumerate(LQ))
@@ -1203,15 +1203,15 @@ def gallery():
     return f'''<section class="gh" aria-labelledby="gal-h1">
   <div class="gh-head">
     <div class="gh-crumb">{crumb('Gallery')}</div>
-    <div class="gh-title"><span class="gh-k">06 &middot; A visual journey</span><h1 class="gh-h" id="gal-h1">Gallery</h1><p class="gh-sub">{len(items)} photographs of the hotel, its grounds, rooms, food and events.</p></div>
-    <a class="gh-btn" href="#arc-h">Every photograph <span aria-hidden="true">&rarr;</span></a>
+    <div class="gh-title"><span class="gh-k"><i class="ch-n">06</i><span class="ch-d" aria-hidden="true">&mdash;</span>The Breez, in moments</span><h1 class="gh-h" id="gal-h1"><span>The art of</span> <em>being here.</em><span class="sr-only"> The Breez Hotel gallery</span></h1><p class="gh-sub">A collection of moments from the rooms, gardens, poolside afternoons, dining and celebrations that make The Breez.</p></div>
+    <a class="gh-btn" href="#arc-h">Explore the collection <span aria-hidden="true">&rarr;</span></a>
   </div>
   <div class="gh-rows" data-lightbox>{rows}</div>
 </section>
 
 <section class="lq" data-liquid tabindex="0" aria-roledescription="carousel" aria-labelledby="lq-h">
   <div class="wrap">
-    <div class="lq-head"><div><span class="hx-k hx-k--light">Cinematic sequence</span><h2 id="lq-h" data-split="words">Six moments at The Breez</h2></div><p style="max-width:34ch;color:#CFC6B6;margin:0">Use the arrows, swipe, or the arrow keys.</p></div>
+    <div class="lq-head"><div><span class="hx-k hx-k--light ch-k"><i class="ch-n">06.1</i><span class="ch-d" aria-hidden="true">&mdash;</span>In sequence</span><h2 id="lq-h" data-split="words">Six moments at The Breez</h2></div><p style="max-width:34ch;color:#CFC6B6;margin:0">Use the arrows, swipe, or the arrow keys.</p></div>
     <div class="lq-stage">{lq_imgs}</div>
     <div class="lq-foot"><div class="lq-caps" aria-live="polite">{lq_caps}</div><div class="sl-ctl"><span class="sl-count" data-count>01 / 06</span><button type="button" data-prev aria-label="Previous moment">←</button><button type="button" data-next aria-label="Next moment">→</button></div></div>
     <div class="lq-prog"><i data-bar></i></div>
@@ -1219,13 +1219,13 @@ def gallery():
 </section>
 
 <section class="gc" aria-labelledby="col-h">
-  <div class="gc-head"><span class="gc-k">The garden</span><h2 id="col-h" class="gc-h">Gazebos, cypress and a fountain.</h2><p class="gc-sub">Between the guest wings, a lawn for slow afternoons and garden parties.</p></div>
+  <div class="gc-head"><span class="gc-k ch-k"><i class="ch-n">06.2</i><span class="ch-d" aria-hidden="true">&mdash;</span>The garden</span><h2 id="col-h" class="gc-h">Gazebos, cypress and a fountain.</h2><p class="gc-sub">Between the guest wings, a lawn for slow afternoons and garden parties.</p></div>
   <div class="gc-view" data-curve tabindex="0" aria-roledescription="carousel" aria-label="Garden photographs. Drag, swipe or use the arrow keys."><div class="gc-ring">{curve}</div></div>
 </section>
 
 <section class="sec" aria-labelledby="arc-h">
   <div class="wrap">
-    <div class="archive-head"><div><span class="hx-k">The archive</span><h2 id="arc-h">Every photograph</h2></div><div class="chips" data-filters="grid" role="group" aria-label="Filter photographs">{chips}</div></div>
+    <div class="archive-head"><div><span class="hx-k ch-k"><i class="ch-n">06.3</i><span class="ch-d" aria-hidden="true">&mdash;</span>The archive</span><h2 id="arc-h">Every photograph</h2></div><div class="chips" data-filters="grid" role="group" aria-label="Filter photographs">{chips}</div></div>
     <div class="gx" id="grid" data-gx aria-roledescription="carousel" aria-label="Photographs of The Breez, changing on their own"><div class="gx-in">{gx_frames}</div><script type="application/json" data-gx-list>{gx_list}</script></div>
   </div>
 </section>'''
