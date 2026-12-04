@@ -33,12 +33,13 @@ Branch `feature/rooms-content-dashboard-2026-12-04`. Not yet deployed: the live 
 |---|---|---|
 | Market research, competitor prices (13 hotels, KES), recommendations, owner checklist | COMPLETED | `docs/HOTEL_MARKET_RESEARCH.md`, `COMPETITOR_PRICE_COMPARISON.md`, `HOTEL_INFORMATION_RECOMMENDATIONS.md`, `HOTEL_INFORMATION_TO_CONFIRM.md` |
 | One content source (`content/site.json`) with statuses; proposals never shown publicly | COMPLETED | `docs/CONTENT_MANAGEMENT.md` |
-| Rooms page: index, a dossier per room (price, facts, photographs, book, ask, compare), comparison, packages, good to know, floating booking action | COMPLETED | `rooms.html` |
+| Rooms page: index, a dossier per room (price, facts, photographs, book, ask), good to know, floating booking action. The comparison, meal packages, families and event-stay sections were removed on 2026-12-04 at the owner's request | COMPLETED | `rooms.html` |
 | Pathways: Home "Plan your visit"; Dining index and hours; Pools facts; Events "What are you planning?" with prefilled enquiry; Gallery photos link to pages; Contact "How can we help?"; FAQ from content | COMPLETED | all pages |
 | Supplementary photography | COMPLETED (none needed) | `docs/IMAGE_SOURCE_REGISTER.md`. The expansion uses only the hotel's own photographs; the register lists the 12 credited stock photos already in use |
 | Content dashboard `/manage/` (passwordless demonstration, browser-only drafts, preview, publish, restore, export) | COMPLETED (demonstration) | `docs/CONTENT_MANAGEMENT.md`. The production publish endpoint needs the owner's decision |
 | Testing | COMPLETED | `docs/TESTING_REPORT.md` |
-| Live deployment | WAITING FOR APPROVAL | Back up first; `--update` package; never overwrite `api/config.php` |
+| Live deployment | COMPLETED | Deployed 2026-12-04 (commit `47c4733`), backup `site-20261204-v3-before-rooms.zip` |
+| Navigation: one header on every page (transparent over the opening, ivory with dark type once scrolled, slimmer) | COMPLETED, deployed | `tools/build_site.py` (`HDR_OVER`), `src/css/heroes.css`, `src/css/site.css`, `src/js/site.js`; backup `site-20261204-v4-before-nav.zip` |
 
 ## Waiting on the owner
 

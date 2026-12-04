@@ -281,7 +281,7 @@ def header(slug):
     right = ''.join(f'<a href="{href(s)}"{cur(slug, s)}>{t}</a>' for s, t in NAV[4:])
     ov = ''.join(f'<li><a href="{href(s)}"{cur(slug, s)}>{t}</a></li>' for s, t in [('index', 'Home')] + NAV + [('faq', 'Questions'), ('book', 'Book a stay')])
     return f'''<a class="skip" href="#main">Skip to content</a>
-<header class="hdr{' hdr--over' if slug in ('index', 'meetings', 'rooms') else ''}">
+<header class="hdr{' hdr--over' if slug in HDR_OVER else ' hdr--clear'}">{notice()}
   <div class="hdr-in">
     <nav class="nav" aria-label="Primary">{left}</nav>
     {MARK}
@@ -295,6 +295,9 @@ def header(slug):
   <ul class="ov-nav">{ov}</ul>
   <div class="ov-foot"><a class="btn btn--book" href="book.html">{ICON['cal']} Book now</a><a class="btn btn--wa" href="{WA}" target="_blank" rel="noopener">{ICON['wa']} WhatsApp {PHONE_DISPLAY}</a><a class="btn btn--light" href="{TEL}">{ICON['phone']} Call reception</a></div>
 </div>'''
+
+# pages that open on a photograph or a dark band take the light header; the rest open on ivory (.hdr--clear)
+HDR_OVER = ('index', 'rooms', 'pools', 'dining', 'meetings', 'gallery', 'about')
 
 MARK_HTML = ('<a class="mark" href="index.html" aria-label="The Breez Hotel · Busia, home">' + BM.pavilion('mark-emb') +
              '<span class="mark-txt">' + BM.wordmark('mark-word') + '<span>Hotel · Busia</span></span></a>')
@@ -400,7 +403,6 @@ def page(slug, title, desc, body, og_img='images/og-image.jpg'):
 {ld}
 </head>
 <body class="p-{slug}">
-{notice()}
 {header(slug)}
 <main id="main">
 {body}
@@ -687,7 +689,7 @@ def home():
 
 {pathways('plan-h', 'Plan your visit', 'Where would you like <em>to begin?</em>', [
     ('rooms.html', 'Rooms', 'Four kinds of room, side by side'),
-    ('rooms.html#compare', 'Rates and comparison', 'What each room offers, and how to get a rate'),
+    ('rooms.html#good-to-know', 'Before you stay', 'Check-out, Wi-Fi, parking and how to get a rate'),
     ('dining.html', 'Dining', 'Breakfast, the restaurant and the bar'),
     ('pools.html', 'Pools', 'The main pool and the kids&rsquo; pool'),
     ('meetings.html', 'Meetings and events', 'Halls, lawns, weddings and birthdays'),
@@ -930,7 +932,7 @@ def rooms():
   {''.join(project(i, k) + dossier(i, k) for i, k in enumerate(ORDER))}
   <p class="rp-port-note">Photographs show rooms at The Breez; furniture and layout vary by category.</p>
 </section>'''
-    return rooms_hero() + '\n' + jump() + '\n' + our + '\n' + portfolio + '\n' + compare() + '\n' + packages() + '\n' + good_to_know() + '\n' + closing
+    return rooms_hero() + '\n' + jump() + '\n' + our + '\n' + portfolio + '\n' + good_to_know() + '\n' + closing
 
 
 def rate_line(r):
@@ -953,7 +955,6 @@ def dossier(i, k):
                      for p in r['photos'] if p in IMAGES)
     for p in r['photos']: USED.add(p)
     am = ''.join(f'<li>{html.escape(a["label"])}</li>' for a in r['amenities'] if a['status'] in SHOWN)
-    plans = ''.join(f'<li><b>{html.escape(m["name"])}</b> {fact(f"meal_plans.{m["id"]}.price", m["price"], "price with your quote", "kes")}<small>{html.escape(m["desc"])}</small></li>' for m in CONTENT['meal_plans'])
     pol = {p['id']: p for p in CONTENT['policies']}
     def line(pid):
         p = pol[pid]
@@ -967,13 +968,11 @@ def dossier(i, k):
       {rp_btn(f'book.html?room={name.replace(" ", "+")}', 'Book this room', f' data-book="{k}"')}
       <a class="rd-link" href="{wa("Hello, The Breez. " + q)}" target="_blank" rel="noopener">Ask about this room</a>
       <button type="button" class="rd-link" data-photos="{k}">View photographs <span aria-hidden="true">({len(r["photos"])})</span></button>
-      <button type="button" class="rd-link" data-compare-add="{k}">Compare with other rooms</button>
     </div>
     <div class="rd-strip" data-lightbox aria-label="Photographs of the {html.escape(name)}">{photos}</div>
     <details class="rd-more"><summary>Everything about the {html.escape(name)}</summary>
       <div class="rd-cols">
         <div><h4>In the room</h4><ul class="rd-list">{am}</ul></div>
-        <div><h4>Meals</h4><ul class="rd-list rd-list--plans">{plans}</ul></div>
         <div><h4>Good to know</h4><ul class="rd-list">{line("checkin")}{line("checkout")}{line("children")}{line("cancellation")}{f"<li><b>Extra guest</b> {extra}</li>" if shown(r["extra_bed"]) else ""}</ul>
           <p class="rd-ask">Something else? {ask(q, "Ask reception on WhatsApp", "ask")}</p></div>
       </div>
@@ -982,52 +981,9 @@ def dossier(i, k):
 
 
 def jump():
-    """A slim index under the opening: each room, then the comparison, packages and practical details."""
+    """A slim index under the opening: each room, then the practical details and the photographs."""
     rooms_ = ''.join(f'<li><a href="#{r["id"]}">{html.escape(r["name"])}</a></li>' for r in R)
-    return f'''<nav class="rj" aria-label="On this page"><ol>{rooms_}<li class="rj-sep" aria-hidden="true"></li><li><a href="#compare">Compare rooms</a></li><li><a href="#packages">Packages</a></li><li><a href="#good-to-know">Good to know</a></li><li><a href="gallery.html#rooms">All photographs</a></li></ol></nav>'''
-
-
-def compare():
-    """A comparison of every room by what guests ask first. On phones the table scrolls sideways with the first column
-    held; the checkboxes narrow it down to the rooms being considered."""
-    cols = R
-    def cell(r, key):
-        f = r[key]
-        if key == 'sleeps': return fact(f'rooms.{r["id"]}.sleeps', f, '—') + (' guest' if f['value'] == 1 else ' guests')
-        return fact(f'rooms.{r["id"]}.{key}', f, 'Ask us')
-    def ac(r): return fact(f'rooms.{r["id"]}.climate', r['climate'], 'Ask us')
-    rows = [('Rate per night', lambda r: rate_line(r)[0]),
-            ('Bed', lambda r: cell(r, 'bed')), ('Sleeps', lambda r: cell(r, 'sleeps')), ('View', lambda r: cell(r, 'view')),
-            ('Air conditioning', ac), ('Balcony', lambda r: cell(r, 'balcony')), ('Bathroom', lambda r: cell(r, 'bathroom')),
-            ('Breakfast', lambda r: cell(r, 'breakfast')), ('Extra bed', lambda r: fact(f'rooms.{r["id"]}.extra_bed', r['extra_bed'], 'Ask us')),
-            ('Best for', lambda r: html.escape(r['best_for']))]
-    head = ''.join(f'<th scope="col" data-col="{r["id"]}"><span class="rc-sw rc-sw--{r["accent"]}" aria-hidden="true"></span>{html.escape(r["name"])}</th>' for r in cols)
-    body = ''.join(f'<tr><th scope="row">{lab}</th>' + ''.join(f'<td data-col="{r["id"]}">{fn(r)}</td>' for r in cols) + '</tr>' for lab, fn in rows)
-    acts = '<tr class="rc-act"><th scope="row"><span class="sr-only">Book</span></th>' + ''.join(
-        f'<td data-col="{r["id"]}"><a href="book.html?room={r["name"].replace(" ", "+")}">Book</a> <a href="#{r["id"]}">See the room</a></td>' for r in cols) + '</tr>'
-    picks = ''.join(f'<label class="rc-pk"><input type="checkbox" value="{r["id"]}" checked> {html.escape(r["name"])}</label>' for r in cols)
-    return f'''<section class="rc" id="compare" aria-labelledby="cmp-h">
-  {rp_head('cmp-h', 'Side by side:<br>price, beds<br>and comforts', 'Compare', 'the rooms')}
-  <fieldset class="rc-pick" data-compare><legend>Rooms to compare</legend>{picks}</fieldset>
-  <div class="rc-wrap" tabindex="0" role="region" aria-labelledby="cmp-h"><table class="rc-t"><thead><tr><td></td>{head}</tr></thead><tbody>{body}{acts}</tbody></table></div>
-  <p class="rc-note">Rates are per room per night with breakfast; reception confirms the rate for your dates. Details as listed; ask us if anything matters for your stay.</p>
-</section>'''
-
-
-def packages():
-    """Meal plans, extra guests and stays built around events: what a quote can include."""
-    plan = ''.join(f'''<li class="pk-i"><span class="pk-n" aria-hidden="true">{i + 1:02d}</span><h3>{html.escape(m["name"])}</h3><p>{html.escape(m["desc"])}</p>
-      <p class="pk-p">{fact(f"meal_plans.{m['id']}.price", m["price"], "Priced with your quote", "kes")}<small>{"" if m["price"]["value"] == 0 and shown(m["price"]) else html.escape(m["unit"])}</small></p></li>''' for i, m in enumerate(CONTENT['meal_plans']))
-    ex = ''.join(f'<li><span>{html.escape(e["label"])}</span> {fact(f"extras.{e['id']}.price", e["price"], "ask us", "kes")}</li>' for e in CONTENT['extras'])
-    return f'''<section class="pk" id="packages" aria-labelledby="pk-h">
-  {rp_head('pk-h', 'Breakfast with every<br>room; add lunch and<br>dinner if you like', 'Stay', 'packages')}
-  <ol class="pk-list">{plan}</ol>
-  <div class="pk-more">
-    <div class="pk-ex"><h3>Families and extra guests</h3><ul>{ex}</ul></div>
-    <div class="pk-ev"><h3>Staying for an event?</h3><p>Conference delegates and wedding guests can stay on full board, with rooms held together. Ask for a group quotation with your event.</p>
-      <p class="pk-links">{rp_btn('meetings.html#enquire', 'Plan an event')} <a class="rd-link" href="{wa('Hello, The Breez. I would like a quotation for a group stay.')}" target="_blank" rel="noopener">Group rates on WhatsApp</a></p></div>
-  </div>
-</section>'''
+    return f'''<nav class="rj" aria-label="On this page"><ol>{rooms_}<li class="rj-sep" aria-hidden="true"></li><li><a href="#good-to-know">Good to know</a></li><li><a href="gallery.html#rooms">All photographs</a></li></ol></nav>'''
 
 
 def good_to_know():
@@ -1212,7 +1168,7 @@ def occasions():
     <h2 id="oc-h" class="me-h2">What are you planning?</h2>
     <ol class="oc-l">{occ}</ol>
     {pkh}
-    <p class="oc-more"><a class="me-link" href="gallery.html#events">Photographs of past events</a><a class="me-link" href="rooms.html#packages">Rooms for your guests</a><a class="me-link" href="dining.html#catering">Catering</a></p>
+    <p class="oc-more"><a class="me-link" href="gallery.html#events">Photographs of past events</a><a class="me-link" href="rooms.html">Rooms for your guests</a><a class="me-link" href="dining.html#catering">Catering</a></p>
   </div>
 </section>'''
 

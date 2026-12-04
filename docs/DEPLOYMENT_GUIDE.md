@@ -28,8 +28,8 @@ The working website, on the owner's cPanel account in its own folder, until the 
 | Outside the web root | `~/breez-data/` (rate-limit counters, outcome log; later the database settings) |
 | HTTPS | Valid certificate on the subdomain; `.htaccess` redirects HTTP to HTTPS |
 | PHP | 7.4.33 (account default, reported by `verify_deploy.php`); `enquiry.php` uses nothing newer |
-| Backups | `~/breez-backups/`: `site-20261204-before-first-deploy.zip` (empty folder as created), `site-20261204-v1-deployed.zip` (first deploy), `site-20261204-v2-before-live.zip` (before the live build) |
-| Source | GitHub `Baswet/the-breez-hotel`, branch `docs/phase1-audit-2026-12-03` (pushed 2026-12-04). `main` and `gh-pages` are unchanged: cPanel is deployed from the build, so neither is needed for it |
+| Backups | `~/breez-backups/`: `site-20261204-before-first-deploy.zip` (empty folder as created), `site-20261204-v1-deployed.zip` (first deploy), `site-20261204-v2-before-live.zip` (before the live build), `site-20261204-v3-before-rooms.zip` (before the rooms and dashboard release), `site-20261204-v4-before-nav.zip` (before the navigation and Rooms clean-up release) |
+| Source | GitHub `Baswet/the-breez-hotel`, branch `feature/rooms-content-dashboard-2026-12-04` (current live build; earlier: `docs/phase1-audit-2026-12-03`). `main` and `gh-pages` are unchanged: cPanel is deployed from the build, so neither is needed for it |
 
 ### Deploy record
 
@@ -38,6 +38,8 @@ The working website, on the owner's cPanel account in its own folder, until the 
 | 2026-12-04 | First deploy: 3 parts, 234 files, `.htaccess` merged with the cPanel block | `verify_deploy.php` 234/234; live checks in `docs/TESTING_REPORT.md` |
 | 2026-12-04 | Accessibility update: `breez-update.zip`, 14 files | `verify_deploy.php` 234/234; live axe 0 violations (`docs/TESTING_REPORT.md`) |
 | 2026-12-04 | **Live build**, commit `47c7528`: own canonical address, design lab removed (`lab/` deleted on the server), Content Security Policy, `.htaccess` replaced (cPanel block kept). Backup first: `site-20261204-v2-before-live.zip` | `verify_deploy.php` 233/233; live journeys, CSP, axe and links (`docs/TESTING_REPORT.md`) |
+| 2026-12-04 | **Rooms, pathways and dashboard**, commit `47c4733`: `--update` package, `manage/` added. Backup first: `site-20261204-v3-before-rooms.zip` | `verify_deploy.php` 239/239; live paths, dashboard, journeys and axe (`docs/TESTING_REPORT.md`) |
+| 2026-12-04 | **Navigation and Rooms clean-up**: one header for every page (transparent at the top, ivory once scrolled, slimmer); comparison, packages, families and event-stay sections removed from Rooms. `--update` package, 15 files, no deletions, `api/config.php` not included. Backup first: `site-20261204-v4-before-nav.zip` | `verify_deploy.php` 239/239; live checks in `docs/TESTING_REPORT.md` |
 
 ### Deploying
 
@@ -52,7 +54,7 @@ The working website, on the owner's cPanel account in its own folder, until the 
 
 **Smaller updates.** Keep a copy of the `build/MANIFEST.sha256` that is live, rebuild, then `python tools/package_cpanel.py --update that-copy.sha256`. It writes `build/breez-update.zip` with only the new or changed files and the new manifest, and lists any file to delete on the server. It never includes `api/config.php`, so the server's email setting is kept. Back up, upload, extract it over the site, then run step 7 as usual.
 
-### Next deployment: rooms, pathways and dashboard (prepared, waiting for approval)
+### Rooms, pathways and dashboard release (deployed 2026-12-04, kept as the procedure for `--update` releases)
 
 1. **Back up first.** Compress the document root to `~/breez-backups/site-YYYYMMDD-v3-before-rooms.zip`. Never overwrite an existing backup.
 2. Run `python tools/package_cpanel.py --update <copy of the live MANIFEST.sha256>`. The update package carries:
@@ -69,7 +71,7 @@ The working website, on the owner's cPanel account in its own folder, until the 
    - `/manage/` opens, and shows `X-Robots-Tag: noindex`.
 5. **Optional (owner).** Limit `/manage/` to the hotel's IP address (`manage/.htaccess`), or protect it with cPanel Directory Privacy. The owner sets the password.
 
-**Rollback.** Extract `site-YYYYMMDD-v3-before-rooms.zip`, as below. The booking workflow (`book.html`, the WhatsApp and email hand-off, `api/enquiry.php`) is unchanged by this release apart from the new prefill links that lead into it.
+**Rollback.** Extract the backup taken before the release (latest: `site-20261204-v4-before-nav.zip`), as below. The booking workflow (`book.html`, the WhatsApp and email hand-off, `api/enquiry.php`) is unchanged by this release apart from the new prefill links that lead into it.
 
 ### Rolling back
 

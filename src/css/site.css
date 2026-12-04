@@ -103,9 +103,9 @@ p{margin:0 0 1em}p:last-child{margin-bottom:0}
 /* ---- header ---------------------------------------------------------------- */
 .hdr{position:sticky;top:0;z-index:80;background:rgba(246,241,231,.94);backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid transparent;transition:border-color var(--t),box-shadow var(--t)}
 .hdr.scrolled{border-color:var(--rule);box-shadow:0 10px 30px -24px rgba(0,0,0,.4)}
-.hdr-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;width:min(100% - 2*var(--pad),1480px);margin-inline:auto;min-height:84px;transition:min-height var(--t)}
-.hdr.scrolled .hdr-in{min-height:66px}
-.nav{display:flex;gap:clamp(14px,1.8vw,30px);font:700 .78rem/1 var(--f-text);letter-spacing:.16em;text-transform:uppercase}
+.hdr-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;width:min(100% - 2*var(--pad),1480px);margin-inline:auto;min-height:var(--hdr-top);transition:min-height var(--t)}
+.hdr.scrolled .hdr-in{min-height:var(--hdr-top-solid)}
+.nav{display:flex;gap:clamp(12px,1.55vw,26px);font:700 .74rem/1 var(--f-text);letter-spacing:.16em;text-transform:uppercase}
 .nav--r{justify-content:flex-end;align-items:center}
 .nav a{text-decoration:none;padding:10px 0;position:relative}
 .nav a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform var(--t-fast)}
@@ -115,8 +115,8 @@ p{margin:0 0 1em}p:last-child{margin-bottom:0}
 .mark{display:grid;justify-items:center;text-decoration:none;line-height:1;color:var(--green)}
 .mark b{font:500 clamp(1.7rem,1.2rem + 1.2vw,2.5rem)/1 var(--f-display);letter-spacing:-.01em}
 .mark span{font:700 9px/1 var(--f-text);letter-spacing:.5em;text-transform:uppercase;margin-top:6px;padding-left:.5em;color:var(--ink-3)}
-.hdr .btn{min-height:44px;padding:0 1.1em;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
-.menu-btn{display:none;justify-self:end;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:1px solid var(--ink);background:none;font:700 .74rem/1 var(--f-text);letter-spacing:.2em;text-transform:uppercase;color:var(--ink);cursor:pointer}
+.hdr .btn{min-height:40px;padding:0 1.05em;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase}
+.menu-btn{display:none;justify-self:end;align-items:center;gap:10px;min-height:42px;padding:0 14px;border:1px solid var(--ink);background:none;font:700 .74rem/1 var(--f-text);letter-spacing:.2em;text-transform:uppercase;color:var(--ink);cursor:pointer}
 .menu-btn i{display:block;width:18px;height:8px;border-block:1.5px solid currentColor}
 .overlay{position:fixed;inset:0;z-index:120;background:var(--green);color:var(--green-ink);display:grid;grid-template-rows:auto 1fr auto;padding:20px var(--pad) 32px;visibility:hidden;opacity:0;transition:opacity var(--t),visibility var(--t)}
 .overlay.open{visibility:visible;opacity:1}
@@ -402,7 +402,7 @@ body:has(main .nx) .ftr-edge{background:var(--green-2)}
 }
 @media (max-width:760px){
   :root{--frame:8px}
-  .hdr-in{min-height:64px}.mark b{font-size:1.6rem}.mark span{letter-spacing:.42em}
+  .hdr-in{min-height:var(--hdr-top)}.mark b{font-size:1.6rem}.mark span{letter-spacing:.42em}
   .h-cover .ph{height:78svh;min-height:480px}
   .h-cover-in{bottom:56px}
   .qbook{margin-top:-28px}

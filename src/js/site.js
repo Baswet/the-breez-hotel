@@ -16,7 +16,11 @@
 
   /* homepage: the header belongs to the hero until the hero has passed under it,
      then turns into the light header (both directions, driven by the hero boundary) */
-  const heroEl = document.querySelector('.hb, [data-hero-edge]');
+  const heroEl = document.querySelector('.hb, [data-hero-edge]') || document.querySelector('#main > section');
+  if (hdr && hdr.classList.contains('hdr--clear')) {
+    const solid = () => hdr.classList.toggle('is-solid', window.scrollY > 8);
+    addEventListener('scroll', solid, { passive: true }); solid();
+  }
   if (hdr && heroEl && hdr.classList.contains('hdr--over')) {
     if ('IntersectionObserver' in window) {
       let io;
@@ -230,26 +234,7 @@
   /* header height for things that stick beneath it (Rooms index) */
   if (hdr) { const setH = () => document.documentElement.style.setProperty('--hdr-h', hdr.offsetHeight + 'px'); setH(); let hq = 0; const q = () => { if (!hq) hq = requestAnimationFrame(() => { hq = 0; setH(); }); }; addEventListener('resize', q); addEventListener('scroll', q, { passive: true }); }
 
-  /* rooms: comparison, photographs, the index and the floating booking action */
-  const cmp = document.querySelector('[data-compare]');
-  const cmpT = document.querySelector('.rc-t');
-  const syncCmp = () => {
-    if (!cmp || !cmpT) return;
-    const on = [...cmp.querySelectorAll('input')].filter((i) => i.checked).map((i) => i.value);
-    cmpT.querySelectorAll('[data-col]').forEach((c) => c.classList.toggle('off', !on.includes(c.dataset.col)));
-    cmpT.style.setProperty('--cols', on.length);
-  };
-  if (cmp) cmp.addEventListener('change', (e) => {
-    const boxes = [...cmp.querySelectorAll('input')];
-    if (!boxes.some((b) => b.checked)) e.target.checked = true;   // always keep one room in view
-    syncCmp();
-  });
-  document.querySelectorAll('[data-compare-add]').forEach((b) => b.addEventListener('click', () => {
-    const id = b.dataset.compareAdd, box = cmp && cmp.querySelector(`input[value="${id}"]`);
-    if (box) { box.checked = true; syncCmp(); }
-    const sec = document.getElementById('compare'); if (sec) sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    if (cmpT) { const cells = cmpT.querySelectorAll(`[data-col="${id}"]`); cells.forEach((c) => c.classList.add('hl')); setTimeout(() => cells.forEach((c) => c.classList.remove('hl')), 2600); }
-  }));
+  /* rooms: photographs, the index and the floating booking action */
   document.querySelectorAll('[data-photos]').forEach((b) => b.addEventListener('click', () => {
     const first = document.querySelector(`.rd[data-room="${b.dataset.photos}"] .rd-strip a`); if (first) first.click();
   }));

@@ -13,6 +13,34 @@ All form tests used fictional details. No email was sent to the hotel's inbox: s
 | Links and console | load every page at 1440 and 390 px; record JS errors, console errors and failed same-origin requests; request every internal link and `#anchor` | none |
 | Server integrity | upload `tools/verify_deploy.php`, open it, delete it | `"ok": true`, every manifest file matching |
 
+## Navigation refinement and Rooms clean-up (2026-12-04, deployed)
+
+Branch `feature/rooms-content-dashboard-2026-12-04`. Tested on the local `build/cpanel/` (127.0.0.1:8765), then on the live site after the deploy.
+
+**What changed**
+- Every page uses one header. Pages that open on a photograph or a dark band (Home, Rooms, Pools, Dining, Meetings & Events, Gallery, About) are transparent with light type over the opening. Pages that open on ivory (Contact, Book, Questions, Credits, 404) are transparent with dark type. Once scrolled, every page turns ivory (`rgba(246,241,231,.97)`) with dark type.
+- The header is slimmer: 84 px at the top and 64 px once scrolled (68 / 58 px on phones), with a smaller mark, tighter link spacing and a 40 px Book button.
+- Rooms: the comparison table, meal packages, families and extra guests, and staying for an event are removed from the markup. Their CSS and JS, the "Compare with other rooms" buttons, the index links to them, and the Meals column in the room facts are gone too. Links that pointed at them now go to `rooms.html#good-to-know` (Home) and `rooms.html` (Events).
+
+| Check | Local | Live |
+|---|---|---|
+| Navigation, 12 pages × 1440 / 1024 / 390 px: transparent at the top, fixed, height, ivory after scrolling, slimmer when solid, dark type with ≥ 4.5:1 contrast, transparent again at the top, every header and menu link 200, menu opens, Escape and Close shut it, Book visible (header button; the bottom dock on phones), no script errors | 780 / 783 | 780 / 783 |
+| Rooms removal and new paths (removed sections and their text absent, four room showcases, photographs, booking prefill, floating action, events prefill, gallery, preview) | 87 / 87 | 87 / 87 |
+| Customer journeys | 146 / 148 | 145 / 148 |
+| Dashboard `/manage/` | 33 / 33 | not rerun (unchanged) |
+| Accessibility, axe WCAG 2.2 AA | 0 violations | 0 violations |
+| Links and console sweep | 232 links, no problems | 232 links, no problems |
+| Responsive layout, 13 pages × 8 widths | 104 / 104 ok | — |
+| Server integrity (`verify_deploy.php`) | — | 239 / 239; `api/config.php` still 403 |
+
+**Known failures, not caused by this change**
+- **Meetings layout shift.** CLS is 0.54 on desktop and 0.21 on phones. It comes from the Meetings hero window animation (`me-hero-win`), and the live site measured the same values before this release.
+- **Journeys.** The failures are the headless-only "Transition was aborted" message on `book.html`. One local image decode failed because the local server dropped a connection under load.
+
+Visually checked on desktop and phone:
+- header strips at the top and after scrolling on every page;
+- on Rooms, the last room runs straight into "Good to know" with no gap.
+
 ## Development phase: rooms, pathways, dashboard (local build, 2026-12-04)
 
 Branch `feature/rooms-content-dashboard-2026-12-04`, `build/cpanel/` served on 127.0.0.1:8765. Not yet deployed.
