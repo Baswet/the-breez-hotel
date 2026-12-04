@@ -10,7 +10,7 @@ Run:  python3 tools/build_site.py                        # GitHub Pages build in
       BREEZ_TARGET=cpanel python3 tools/build_site.py   # cPanel build into ./build/cpanel
 """
 import brand_marks as BM
-import html, json, os, shutil, datetime
+import html, json, os, shutil, datetime, urllib.parse
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -400,6 +400,7 @@ def page(slug, title, desc, body, og_img='images/og-image.jpg'):
 {ld}
 </head>
 <body class="p-{slug}">
+{notice()}
 {header(slug)}
 <main id="main">
 {body}
@@ -415,16 +416,66 @@ def page(slug, title, desc, body, og_img='images/og-image.jpg'):
     doc = doc.replace(' novalidate>', ' novalidate>' + HONEYPOT)
     (OUT / href(slug)).write_text(doc, encoding='utf-8')
 
+def notice():
+    """A one-line hotel notice above the header (dashboard: Website content), only when approved."""
+    n = CONTENT.get('site', {}).get('notice', {})
+    if not shown(n): return ''
+    link = n.get('link') or ''
+    return (f'<p class="notice" role="note"><span data-c="site.notice" data-fb="">{html.escape(n["value"])}</span>'
+            + (f' <a href="{html.escape(link, quote=True)}">{html.escape(n.get("link_label") or "Find out more")}</a>' if link else '') + '</p>')
+
 def head(label, title, extra='', light=False, tag='h2'):
     return f'<div class="head{" head--light" if light else ""} rv"><div><span class="label{" label--light" if light else ""}">{label}</span><{tag} class="h-l">{title}</{tag}></div><div>{extra}</div></div>'
 
 # ---------------------------------------------------------------------------- pages
-ROOMS = {
-    'single': {'Room': 'Standard Single', 'Bed': '1 single bed', 'Sleeps': '1 guest', 'Balcony': 'Listed', 'Air conditioning': 'Not listed', 'View': 'Pool view', 'Breakfast': 'Included as listed', 'Rate': 'On request'},
-    'double': {'Room': 'Double Room', 'Bed': '1 double bed', 'Sleeps': '2 guests', 'Balcony': 'Listed', 'Air conditioning': 'Not listed', 'View': 'Pool view', 'Breakfast': 'Included as listed', 'Rate': 'On request'},
-    'deluxe': {'Room': 'Deluxe Room', 'Bed': '1 double bed', 'Sleeps': '2 guests', 'Balcony': 'Listed', 'Air conditioning': 'Listed', 'View': 'City view', 'Breakfast': 'Included as listed', 'Rate': 'On request'},
-    'king':   {'Room': 'King Room', 'Bed': '1 large double bed', 'Sleeps': '2 guests', 'Balcony': 'Listed', 'Air conditioning': 'Listed', 'View': 'Pool view', 'Breakfast': 'Included as listed', 'Rate': 'On request'},
-}
+# content/site.json is the single source for hotel facts, rooms, rates and policies (edited in the dashboard, /manage/).
+# A value reaches the public site only when its status is confirmed, approved or listed; proposals stay in the dashboard.
+CONTENT = json.loads((ROOT / 'content/site.json').read_text(encoding='utf-8'))
+SHOWN = {'confirmed', 'approved', 'listed'}
+_TODAY = datetime.date.today().isoformat()
+def shown(f):
+    """A value goes on the public site when the hotel has confirmed or approved it (or platforms list it), and, if it
+    carries effective dates (prices), only from 'from' until 'to' inclusive. The build runs on each publish."""
+    return (isinstance(f, dict) and f.get('status') in SHOWN and f.get('value') not in (None, '')
+            and (f.get('from') or '') <= _TODAY and (not f.get('to') or _TODAY <= f['to']))
+def kes(n): return 'Included' if n == 0 else f'KES {n:,}'
+def fact(path, f, fallback='', fmt=''):
+    """A content value as a span the dashboard preview can update (site.js, data-c). Hidden values show the fallback."""
+    v = f.get('value') if shown(f) else None
+    t = fallback if v is None else (kes(v) if fmt == 'kes' else str(v))
+    return (f'<span data-c="{path}"{f" data-fmt={chr(34)}{fmt}{chr(34)}" if fmt else ""} data-fb="{html.escape(fallback, quote=True)}">'
+            f'{html.escape(t)}</span>')
+def ask(q, label='Ask on WhatsApp', cls='ask'):
+    return f'<a class="{cls}" href="{wa("Hello, The Breez. " + q)}" target="_blank" rel="noopener">{label}</a>'
+def item(group, iid):
+    """One entry of a content list (policies, pools, dining.hours) by id."""
+    return next(x for x in group if x['id'] == iid)
+def P(iid): return item(CONTENT['pools'], iid)
+def POL(iid): return item(CONTENT['policies'], iid)
+def DH(iid): return item(CONTENT['dining']['hours'], iid)
+def told(path, p, label='Ask on WhatsApp'):
+    """A fact when it may be shown, otherwise a one-tap WhatsApp question that already holds the guest's question."""
+    return fact(path, p, '') + ('' if shown(p) else ask(p['ask'], label))
+def subnav(items, label='On this page'):
+    """A slim index of a page's sections, held under the header (the Rooms index, for any page)."""
+    lis = ''.join(f'<li><a href="{h}"{_ext(h)}>{t}</a></li>' for h, t in items)
+    return f'<nav class="pn" aria-label="{label}"><ol>{lis}</ol></nav>'
+def _ext(h): return ' target="_blank" rel="noopener"' if h.startswith('http') else ''
+def pathways(hid, kicker, title, items, tone=''):
+    """'Where next': the useful next steps from a page as a numbered editorial list on thin rules (no cards)."""
+    lis = ''.join(f'<li><a href="{h}"{_ext(h)}><span class="pw-n">{i:02d}</span><span class="pw-t">{t}</span>'
+                  f'<span class="pw-d">{d}</span><span class="pw-a" aria-hidden="true">&rarr;</span></a></li>' for i, (h, t, d) in enumerate(items, 1))
+    return (f'<section class="pw{" pw--" + tone if tone else ""}" aria-labelledby="{hid}"><div class="wrap"><div class="pw-head"><span class="label">{kicker}</span>'
+            f'<h2 class="pw-h" id="{hid}">{title}</h2></div><ol class="pw-l">{lis}</ol></div></section>')
+R = sorted((r for r in CONTENT['rooms'] if r.get('published')), key=lambda r: r['order'])
+RID = {r['id']: r for r in R}
+ROOM_ORDER = tuple(r['id'] for r in R)
+def _guests(n): return f'{n} guest{"s" if n != 1 else ""}'
+ROOMS = {r['id']: {'Room': r['name'], 'Bed': r['bed']['value'], 'Sleeps': _guests(r['sleeps']['value']),
+                   'Balcony': 'Listed' if shown(r['balcony']) else 'Not listed',
+                   'Air conditioning': 'Listed' if shown(r['climate']) else 'Not listed',
+                   'View': r['view']['value'], 'Breakfast': 'Included as listed' if shown(r['breakfast']) else 'Ask', 'Rate': 'On request'}
+         for r in R}
 
 STORY = [
     ('entrance-gate', 'Arrive', 'Through the gate.', 'The stone sign says Karibu. Secure parking waits inside.', 'contact.html', 'Find us', 'stone'),
@@ -614,7 +665,7 @@ def home():
     {head('01 · Stay', '<span id="stay-h">Rooms that open onto the garden and the pool</span>', '<p class="lead">Four room categories, from a single for the solo traveller to a King room for two. Every stay includes Wi-Fi, housekeeping and secure parking.</p>')}
     <div class="stay-spread">
       <a class="stay-card sc1 rv" href="rooms.html#double">{ph('room-four-poster-window', 'ph--zoom', '(max-width:760px) 100vw, 40vw')}<span class="meta">Double · King</span><h3>Four-poster calm</h3><p>Rooms with a four-poster bed, desk and en-suite bathroom.</p></a>
-      <a class="stay-card sc2 rv" href="rooms.html#deluxe">{ph('room-grey-bedding', 'ph--zoom', '(max-width:760px) 100vw, 50vw')}<span class="meta">Deluxe</span><h3>Room to settle in</h3><p>Air conditioning and a balcony, as listed for this category.</p></a>
+      <a class="stay-card sc2 rv" href="rooms.html#deluxe">{ph('room-grey-bedding', 'ph--zoom', '(max-width:760px) 100vw, 50vw')}<span class="meta">Deluxe</span><h3>Room to settle in</h3><p>Air conditioning, as listed for this category.</p></a>
       <div class="stay-cta rv"><p class="lead">Rates depend on dates and room. Send a request and reception replies with availability.</p><div class="btn-row"><a class="btn btn--solid" href="rooms.html">See the rooms</a><a class="btn" href="book.html">Request a booking</a></div></div>
       <a class="stay-card sc3 rv" href="rooms.html#single">{ph('bed-detail', 'ph--zoom', '30vw')}<span class="meta">Standard Single</span><h3>For one</h3></a>
     </div>
@@ -633,6 +684,18 @@ def home():
 {signature_sec()}
 
 {editorial()}
+
+{pathways('plan-h', 'Plan your visit', 'Where would you like <em>to begin?</em>', [
+    ('rooms.html', 'Rooms', 'Four kinds of room, side by side'),
+    ('rooms.html#compare', 'Rates and comparison', 'What each room offers, and how to get a rate'),
+    ('dining.html', 'Dining', 'Breakfast, the restaurant and the bar'),
+    ('pools.html', 'Pools', 'The main pool and the kids&rsquo; pool'),
+    ('meetings.html', 'Meetings and events', 'Halls, lawns, weddings and birthdays'),
+    ('gallery.html', 'Gallery', 'Every photograph of the hotel'),
+    ('contact.html#directions', 'Find the hotel', 'Kisumu&ndash;Busia Road, Busia'),
+    (wa('Hello, The Breez. I have a question about a stay.'), 'Ask a question', 'Reception answers on WhatsApp'),
+    ('book.html', 'Book a stay', 'Send your dates; reception confirms'),
+])}
 
 {lower_home()}'''
 
@@ -794,13 +857,10 @@ def rooms_hero():
 
 def rooms():
     def req(k):
-        return f'<a class="rp-req" href="book.html?room={ROOMS[k]["Room"].replace(" ", "+")}">Request this room {ARROW_NE}</a>'
+        return f'<a class="rp-req" href="book.html?room={ROOMS[k]["Room"].replace(" ", "+")}" data-book="{k}">Book this room {ARROW_NE}</a> <a class="rp-req rp-req--soft" href="#{k}-details">Details and price</a>'
     def ph(key, cls, sizes):
         return f'<figure class="rp-ph {cls}">{img(key, sizes)}</figure>'
-    SAY = {'single': 'For one guest: a single bed, its own balcony as listed, and the pool in view.',
-           'double': 'A double bed for two, often under a four-poster frame and a mosquito net, with the pool in view.',
-           'deluxe': 'A double room with air conditioning, a balcony and a city view, as listed.',
-           'king': 'The largest bed in the hotel, with air conditioning and a view over the pool.'}
+    SAY = {r['id']: html.escape(r['description']) for r in R}
     def facts(k):
         d = ROOMS[k]; f = []
         if d['Balcony'] == 'Listed': f.append('Balcony')
@@ -808,7 +868,7 @@ def rooms():
         f.append(d['View'])
         if d['Breakfast'].startswith('Included'): f.append('Breakfast included')
         return ' &middot; '.join(f)
-    ORDER = ('single', 'double', 'deluxe', 'king')
+    ORDER = ROOM_ORDER
     def art(name, cls, pan='0.04', glide='r'):
         return (f'<figure class="rp-art {cls}" aria-hidden="true" data-pan="{pan}" data-glide="{glide}">'
                 f'<img src="images/rooms-art/{name}.svg" alt="" loading="lazy" decoding="async"></figure>')
@@ -818,7 +878,7 @@ def rooms():
     svc = ''.join(f'''<article class="rp-s rp-s--{"a" if i % 2 == 0 else "b"}" aria-labelledby="s-{k}-h">
     <span class="rp-mg" aria-hidden="true"><b>{i + 1:02d}</b>{ROOMS[k]["Room"]}</span>
     <div class="rp-s-text" data-glide="{"l" if i % 2 == 0 else "r"}"><h3 id="s-{k}-h" class="rp-s-name">{ROOMS[k]["Room"]}</h3><p>{SAY[k]}</p><a class="rp-more" href="#{k}">The room in detail</a></div>
-    <div class="rp-s-media" data-glide="{"r" if i % 2 == 0 else "l"}"><span class="rp-frame" aria-hidden="true"></span><span class="rp-n" aria-hidden="true">{i + 1:02d}</span>{ph(SVC[k], "rp-s-ph", "(max-width:760px) 100vw, 38vw")}</div>
+    <div class="rp-s-media" data-glide="{"r" if i % 2 == 0 else "l"}"><span class="rp-frame" aria-hidden="true"></span><span class="rp-n" aria-hidden="true">{i + 1:02d}</span>{ph(SVC.get(k, RID[k]['photos'][0]), "rp-s-ph", "(max-width:760px) 100vw, 38vw")}</div>
   </article>''' for i, k in enumerate(ORDER))
     our = f'''<section class="rp-our" aria-labelledby="our-h">
   {rp_head('our-h', 'Room details as listed<br>on Booking.com; reception<br>confirms room and rate', 'Our', 'rooms')}
@@ -834,15 +894,15 @@ def rooms():
           'double': ('room-double', 'room-portrait', 'room-four-poster-window'),
           'deluxe': ('room-net-portrait', 'room-desk-armchair', 'bed-towel-art-2'),
           'king': ('room-vanity', 'room-tv-fridge', 'bathroom-shower')}
-    def rate(k):   # from ROOMS; until a verified price is entered there it reads "On request"
-        r = ROOMS[k]['Rate']
-        return f'{r}<small>{"confirmed by reception" if r == "On request" else "per night, as listed"}</small>'
+    def rate(k):   # from content/site.json; until the hotel approves a price it reads "On request"
+        amt, basis = rate_line(RID[k])
+        return f'{amt}<small>{"per night, with breakfast" if shown(RID[k]["rates"][basis]) else "confirmed by reception"}</small>'
     def project(i, k):
-        a, b, c = PF[k]; v = 'a' if i % 2 == 0 else 'b'
+        a, b, c = PF.get(k, (RID[k]['photos'] * 3)[:3]); v = 'a' if i % 2 == 0 else 'b'
         extra = {'single': '<div class="rp-wash rp-wash--sage" aria-hidden="true"></div>' + art('sprig', 'rp-art--sprig-s', '-0.04', 'l'),
                  'double': art('arcade', 'rp-art--arcade-d', '0.03'),
                  'deluxe': '<div class="rp-wash rp-wash--sand" aria-hidden="true"></div>' + art('sprig', 'rp-art--sprig-d', '-0.05'),
-                 'king': '<div class="rp-band" aria-hidden="true"></div>' + art('palm-frond', 'rp-art--frond-k', '-0.05')}[k]
+                 'king': '<div class="rp-band" aria-hidden="true"></div>' + art('palm-frond', 'rp-art--frond-k', '-0.05')}.get(k, '')
         return f'''<article class="rp-p rp-p--{v} rp-p--{k}" id="{k}" aria-labelledby="{k}-h">
     {extra}
     <span class="rp-p-frame rp-p-frame--1" aria-hidden="true"></span><span class="rp-p-frame rp-p-frame--2" aria-hidden="true"></span>
@@ -853,12 +913,6 @@ def rooms():
     <div class="rp-p-b" data-glide="{"r" if v == "a" else "l"}">{ph(b, "", "(max-width:760px) 60vw, 36vw")}</div>
     <div class="rp-p-c" data-glide="r">{ph(c, "", "(max-width:760px) 40vw, 30vw")}</div>
   </article>'''
-    portfolio = f'''<section class="rp-port" aria-labelledby="port-h">
-  {rp_head('port-h', 'Every room<br>photographed<br>at The Breez', 'Inside', 'the rooms')}
-  {''.join(project(i, k) for i, k in enumerate(ORDER))}
-  <p class="rp-port-note">Photographs show rooms at The Breez; furniture and layout vary by category.</p>
-</section>'''
-
     # 06 the closing, as the reference's final photograph
     closing = f'''<section class="rp-close" aria-labelledby="close-h">
   <figure class="rp-close-ph">{img('room-four-poster-window', '100vw')}</figure>
@@ -871,7 +925,121 @@ def rooms():
     <p class="rp-close-foot">Reception confirms<br>availability and the rate.<br><a href="{WA}" target="_blank" rel="noopener">Ask on WhatsApp</a></p>
   </div>
 </section>'''
-    return rooms_hero() + '\n' + our + '\n' + portfolio + '\n' + closing
+    portfolio = f'''<section class="rp-port" aria-labelledby="port-h">
+  {rp_head('port-h', 'Every room<br>photographed<br>at The Breez', 'Inside', 'the rooms')}
+  {''.join(project(i, k) + dossier(i, k) for i, k in enumerate(ORDER))}
+  <p class="rp-port-note">Photographs show rooms at The Breez; furniture and layout vary by category.</p>
+</section>'''
+    return rooms_hero() + '\n' + jump() + '\n' + our + '\n' + portfolio + '\n' + compare() + '\n' + packages() + '\n' + good_to_know() + '\n' + closing
+
+
+def rate_line(r):
+    """The room's price: the double-use rate (single use for single rooms) when shown, otherwise 'On request'."""
+    basis = 'single' if r['sleeps']['value'] == 1 else 'double'
+    return fact(f'rooms.{r["id"]}.rates.{basis}', r['rates'][basis], 'On request', 'kes'), basis
+
+
+def dossier(i, k):
+    """Below each room's composition: price, the facts guests ask about first, actions, the room's photographs and
+    everything else in an expandable list. Values come from content/site.json (shown only when confirmed or listed)."""
+    r = RID[k]; name = r['name']
+    amt, basis = rate_line(r)
+    rows = [('Bed', 'bed'), ('Sleeps', 'sleeps'), ('View', 'view'), ('Balcony', 'balcony'), ('Cooling', 'climate'),
+            ('Bathroom', 'bathroom'), ('Size', 'size'), ('Breakfast', 'breakfast')]
+    facts = ''.join(f'<div><dt>{lab}</dt><dd>{fact(f"rooms.{k}.{key}", r[key])}{"" if key != "sleeps" else (" guest" if r[key]["value"] == 1 else " guests")}</dd></div>'
+                    for lab, key in rows if shown(r[key]))
+    who = 'one' if basis == 'single' else 'two'
+    photos = ''.join(f'<a class="rd-th" href="{IMAGES[p]["rel"]}-1600.webp" data-alt="{html.escape(ALT.get(p, name), quote=True)}" data-caption="{html.escape(name + " · " + ALT.get(p, ""), quote=True)}">{img(p, "(max-width:760px) 30vw, 11vw")}</a>'
+                     for p in r['photos'] if p in IMAGES)
+    for p in r['photos']: USED.add(p)
+    am = ''.join(f'<li>{html.escape(a["label"])}</li>' for a in r['amenities'] if a['status'] in SHOWN)
+    plans = ''.join(f'<li><b>{html.escape(m["name"])}</b> {fact(f"meal_plans.{m["id"]}.price", m["price"], "price with your quote", "kes")}<small>{html.escape(m["desc"])}</small></li>' for m in CONTENT['meal_plans'])
+    pol = {p['id']: p for p in CONTENT['policies']}
+    def line(pid):
+        p = pol[pid]
+        return f'<li><b>{p["label"]}</b> {fact(f"policies.{pid}", p, "")}{"" if shown(p) else ask(p["ask"], "Ask us", "ask ask--in")}</li>'
+    extra = fact(f'rooms.{k}.extra_bed', r['extra_bed'], '')
+    q = f'I would like to ask about the {name}. Is it available for my dates?'
+    return f'''<div class="rd rd--{r["accent"]}" id="{k}-details" data-room="{k}" data-room-name="{html.escape(name, quote=True)}">
+    <div class="rd-price" data-glide="l"><p class="rd-k">Per night</p><p class="rd-amt">{amt}</p><p class="rd-note">Room and breakfast for {who}, taxes included. Reception confirms the rate for your dates.</p></div>
+    <dl class="rd-facts" data-glide="r">{facts}</dl>
+    <div class="rd-act" data-glide="r">
+      {rp_btn(f'book.html?room={name.replace(" ", "+")}', 'Book this room', f' data-book="{k}"')}
+      <a class="rd-link" href="{wa("Hello, The Breez. " + q)}" target="_blank" rel="noopener">Ask about this room</a>
+      <button type="button" class="rd-link" data-photos="{k}">View photographs <span aria-hidden="true">({len(r["photos"])})</span></button>
+      <button type="button" class="rd-link" data-compare-add="{k}">Compare with other rooms</button>
+    </div>
+    <div class="rd-strip" data-lightbox aria-label="Photographs of the {html.escape(name)}">{photos}</div>
+    <details class="rd-more"><summary>Everything about the {html.escape(name)}</summary>
+      <div class="rd-cols">
+        <div><h4>In the room</h4><ul class="rd-list">{am}</ul></div>
+        <div><h4>Meals</h4><ul class="rd-list rd-list--plans">{plans}</ul></div>
+        <div><h4>Good to know</h4><ul class="rd-list">{line("checkin")}{line("checkout")}{line("children")}{line("cancellation")}{f"<li><b>Extra guest</b> {extra}</li>" if shown(r["extra_bed"]) else ""}</ul>
+          <p class="rd-ask">Something else? {ask(q, "Ask reception on WhatsApp", "ask")}</p></div>
+      </div>
+    </details>
+  </div>'''
+
+
+def jump():
+    """A slim index under the opening: each room, then the comparison, packages and practical details."""
+    rooms_ = ''.join(f'<li><a href="#{r["id"]}">{html.escape(r["name"])}</a></li>' for r in R)
+    return f'''<nav class="rj" aria-label="On this page"><ol>{rooms_}<li class="rj-sep" aria-hidden="true"></li><li><a href="#compare">Compare rooms</a></li><li><a href="#packages">Packages</a></li><li><a href="#good-to-know">Good to know</a></li><li><a href="gallery.html#rooms">All photographs</a></li></ol></nav>'''
+
+
+def compare():
+    """A comparison of every room by what guests ask first. On phones the table scrolls sideways with the first column
+    held; the checkboxes narrow it down to the rooms being considered."""
+    cols = R
+    def cell(r, key):
+        f = r[key]
+        if key == 'sleeps': return fact(f'rooms.{r["id"]}.sleeps', f, '—') + (' guest' if f['value'] == 1 else ' guests')
+        return fact(f'rooms.{r["id"]}.{key}', f, 'Ask us')
+    def ac(r): return fact(f'rooms.{r["id"]}.climate', r['climate'], 'Ask us')
+    rows = [('Rate per night', lambda r: rate_line(r)[0]),
+            ('Bed', lambda r: cell(r, 'bed')), ('Sleeps', lambda r: cell(r, 'sleeps')), ('View', lambda r: cell(r, 'view')),
+            ('Air conditioning', ac), ('Balcony', lambda r: cell(r, 'balcony')), ('Bathroom', lambda r: cell(r, 'bathroom')),
+            ('Breakfast', lambda r: cell(r, 'breakfast')), ('Extra bed', lambda r: fact(f'rooms.{r["id"]}.extra_bed', r['extra_bed'], 'Ask us')),
+            ('Best for', lambda r: html.escape(r['best_for']))]
+    head = ''.join(f'<th scope="col" data-col="{r["id"]}"><span class="rc-sw rc-sw--{r["accent"]}" aria-hidden="true"></span>{html.escape(r["name"])}</th>' for r in cols)
+    body = ''.join(f'<tr><th scope="row">{lab}</th>' + ''.join(f'<td data-col="{r["id"]}">{fn(r)}</td>' for r in cols) + '</tr>' for lab, fn in rows)
+    acts = '<tr class="rc-act"><th scope="row"><span class="sr-only">Book</span></th>' + ''.join(
+        f'<td data-col="{r["id"]}"><a href="book.html?room={r["name"].replace(" ", "+")}">Book</a> <a href="#{r["id"]}">See the room</a></td>' for r in cols) + '</tr>'
+    picks = ''.join(f'<label class="rc-pk"><input type="checkbox" value="{r["id"]}" checked> {html.escape(r["name"])}</label>' for r in cols)
+    return f'''<section class="rc" id="compare" aria-labelledby="cmp-h">
+  {rp_head('cmp-h', 'Side by side:<br>price, beds<br>and comforts', 'Compare', 'the rooms')}
+  <fieldset class="rc-pick" data-compare><legend>Rooms to compare</legend>{picks}</fieldset>
+  <div class="rc-wrap" tabindex="0" role="region" aria-labelledby="cmp-h"><table class="rc-t"><thead><tr><td></td>{head}</tr></thead><tbody>{body}{acts}</tbody></table></div>
+  <p class="rc-note">Rates are per room per night with breakfast; reception confirms the rate for your dates. Details as listed; ask us if anything matters for your stay.</p>
+</section>'''
+
+
+def packages():
+    """Meal plans, extra guests and stays built around events: what a quote can include."""
+    plan = ''.join(f'''<li class="pk-i"><span class="pk-n" aria-hidden="true">{i + 1:02d}</span><h3>{html.escape(m["name"])}</h3><p>{html.escape(m["desc"])}</p>
+      <p class="pk-p">{fact(f"meal_plans.{m['id']}.price", m["price"], "Priced with your quote", "kes")}<small>{"" if m["price"]["value"] == 0 and shown(m["price"]) else html.escape(m["unit"])}</small></p></li>''' for i, m in enumerate(CONTENT['meal_plans']))
+    ex = ''.join(f'<li><span>{html.escape(e["label"])}</span> {fact(f"extras.{e['id']}.price", e["price"], "ask us", "kes")}</li>' for e in CONTENT['extras'])
+    return f'''<section class="pk" id="packages" aria-labelledby="pk-h">
+  {rp_head('pk-h', 'Breakfast with every<br>room; add lunch and<br>dinner if you like', 'Stay', 'packages')}
+  <ol class="pk-list">{plan}</ol>
+  <div class="pk-more">
+    <div class="pk-ex"><h3>Families and extra guests</h3><ul>{ex}</ul></div>
+    <div class="pk-ev"><h3>Staying for an event?</h3><p>Conference delegates and wedding guests can stay on full board, with rooms held together. Ask for a group quotation with your event.</p>
+      <p class="pk-links">{rp_btn('meetings.html#enquire', 'Plan an event')} <a class="rd-link" href="{wa('Hello, The Breez. I would like a quotation for a group stay.')}" target="_blank" rel="noopener">Group rates on WhatsApp</a></p></div>
+  </div>
+</section>'''
+
+
+def good_to_know():
+    """The practical questions, answered where the hotel has given or listed an answer; otherwise one tap asks."""
+    items = ''.join(f'<div class="gk-i"><dt>{p["label"]}</dt><dd>{fact(f"policies.{p["id"]}", p, "")}{"" if shown(p) else ask(p["ask"], "Ask on WhatsApp", "ask")}</dd></div>'
+                    for p in CONTENT['policies'])
+    return f'''<section class="gk" id="good-to-know" aria-labelledby="gk-h">
+  <div class="gk-in"><h2 id="gk-h" class="gk-h"><span>Good</span> <em>to know</em></h2>
+  <p class="gk-sub">Before you arrive. Details marked as listed come from our booking-platform listings; reception confirms anything else in a reply.</p>
+  <dl class="gk-l">{items}</dl>
+  <p class="gk-more"><a href="faq.html">More questions and answers</a> · <a href="contact.html#directions">Directions to the hotel</a></p></div>
+</section>'''
 
 
 def pools():
@@ -910,13 +1078,25 @@ def pools():
   <div class="wrap">
     {head('Good to know', '<span id="pi-h">Before you swim</span>', '', light=True)}
     <div class="pl-info rv">
-      <div><span class="label label--light">Who</span><b>Hotel guests</b><p>Day visits and events: ask reception.</p></div>
+      <div><span class="label label--light">Who</span><b>{fact('pools.pool_guests', P('pool_guests'), 'Hotel guests')}</b><p>Day visitors: {told('pools.pool_visitors', P('pool_visitors'), 'ask about a day visit')}</p></div>
       <div><span class="label label--light">Families</span><b>Kids’ pool</b><p>Children should be supervised by an adult.</p></div>
-      <div><span class="label label--light">Hours</span><b>Ask reception</b><p>Pool hours and any charges are confirmed by the hotel.</p></div>
+      <div><span class="label label--light">Hours</span><b>{fact('pools.pool_hours', P('pool_hours'), 'Daytime')}</b><p>{'' if shown(P('pool_hours')) else ask(P('pool_hours')['ask'], 'Ask today&rsquo;s pool hours')}</p></div>
+      <div><span class="label label--light">Safety</span><b>{fact('pools.pool_lifeguard', P('pool_lifeguard'), 'Swim with care')}</b><p>{'' if shown(P('pool_lifeguard')) else ask(P('pool_lifeguard')['ask'], 'Ask whether a lifeguard is on duty')}</p></div>
     </div>
-    <div class="btn-row" style="margin-top:40px"><a class="btn btn--book" href="book.html">Request a booking</a><a class="btn btn--light" href="{WA}" target="_blank" rel="noopener">Ask about day visits</a></div>
+    <div class="btn-row" style="margin-top:40px"><a class="btn btn--book" href="book.html">Request a booking</a><a class="btn btn--light" href="{wa('Hello, The Breez. Can day visitors use the pool, and what is the charge?')}" target="_blank" rel="noopener">Ask about day visits</a><a class="btn btn--light" href="meetings.html?event=Birthday#enquire">A pool party or birthday</a></div>
   </div>
 </section>'''
+
+def menu_list():
+    """The kitchen's menu, once its items are approved in the dashboard (Dining). Empty until then."""
+    items = [m for m in CONTENT['dining'].get('menu', []) if m.get('status') in SHOWN]
+    if not items: return ''
+    groups = {}
+    for m in items: groups.setdefault(m.get('section') or 'Menu', []).append(m)
+    out = ''.join(f'<div class="ml-g"><h3>{html.escape(g)}</h3><ul>' + ''.join(
+        f'<li><span>{html.escape(m["name"])}<small>{html.escape(m.get("desc", ""))}</small></span>'
+        f'<b>{kes(m["price"]["value"]) if shown(m.get("price", {})) else ""}</b></li>' for m in ms) + '</ul></div>' for g, ms in groups.items())
+    return f'<div class="ml" id="menu">{out}</div>'
 
 def dining():
     strip = [('food-lunch-by-water', 'Lunch by the water'), ('food-salmon-plate', 'Colour on the plate'), ('drink-mocktails-sunlit', 'Mocktails'),
@@ -939,10 +1119,11 @@ def dining():
     <p class="dn-credit">Illustrative photograph, not The Breez &middot; Adriano Bragi / Pexels</p>
   </div>
 </section>
+{subnav([('#breakfast', 'Breakfast'), ('#lunch-dinner', 'Lunch and dinner'), ('#bar', 'The bar'), ('#groups', 'Group dining'), ('#catering', 'Catering'), (wa('Hello, The Breez. What is on the menu today?'), 'Today&rsquo;s menu')])}
 <section class="sec" aria-labelledby="plates-h">
   <div class="wrap">{head('Dining mood', '<span id="plates-h" data-split="words">At the table</span>', '<div class="strip-ctl" data-strip="plates"><button type="button" data-dir="prev" aria-label="Previous photos">←</button><button type="button" data-dir="next" aria-label="Next photos">→</button></div>')}</div>
   <div class="strip" id="plates" tabindex="0" aria-label="Food photographs, scroll sideways" data-stagger>{sf}</div>
-  <div class="wrap"><p class="note" style="margin-top:18px">These photographs set the mood and are not dishes from the Breez menu. Ask reception for today’s menu.</p></div>
+  <div class="wrap"><p class="note" style="margin-top:18px">These photographs set the mood and are not dishes from the Breez menu. {ask('What is on the menu today?', 'Ask for today’s menu')}.</p></div>
 </section>
 <section class="de" aria-labelledby="de-h">
   <header class="de-intro">
@@ -972,21 +1153,22 @@ def dining():
   <div class="wrap">
     <div class="menu-card rv">
       <h2 id="menu-h">Through the day</h2><span class="label">The Breez Hotel · Busia</span>
-      <div class="mc"><span class="label">Morning</span><h3>Breakfast</h3><p>Included with room stays, as listed on Booking.com.</p></div>
-      <div class="mc"><span class="label">Restaurant</span><h3>Lunch &amp; dinner</h3><p>Kenyan and international dishes. Ask for today’s menu.</p></div>
-      <div class="mc"><span class="label">Poolside</span><h3>By the water</h3><p>Meals, fresh juice and drinks served at the pool.</p></div>
-      <div class="mc"><span class="label">Events</span><h3>Catering</h3><p>Buffets and packages for meetings, weddings and parties.</p></div>
-      <p class="note">Menus, prices and opening hours come from the kitchen. Ask reception or send a WhatsApp.</p>
+      <div class="mc" id="breakfast"><span class="label">Morning</span><h3>Breakfast</h3><p>Included with room stays, as listed on Booking.com.</p><p class="mc-h">{told('dining.hours.breakfast', DH('breakfast'), 'Ask breakfast times')}</p></div>
+      <div class="mc" id="lunch-dinner"><span class="label">Restaurant</span><h3>Lunch &amp; dinner</h3><p>Kenyan and international dishes.</p><p class="mc-h">{told('dining.hours.restaurant', DH('restaurant'), 'Ask the restaurant hours')} &middot; {ask('What is on the menu today?', 'Today’s menu')}</p></div>
+      <div class="mc"><span class="label">Poolside</span><h3>By the water</h3><p>Meals, fresh juice and drinks served at the pool.</p><p class="mc-h">Room service: {told('dining.hours.room_service', DH('room_service'), 'ask')}</p></div>
+      <div class="mc" id="catering"><span class="label">Events</span><h3>Catering</h3><p>Buffets and packages for meetings, weddings and parties.</p><p class="mc-h"><a class="ask" href="meetings.html?event=Catering#enquire">Ask for a catering quotation</a></p></div>
+      {menu_list()}
+      <p class="note">Menus, prices and opening hours come from the kitchen. {ask('Could you send me the menu and prices?', 'Ask for the menu on WhatsApp')}.</p>
     </div>
   </div>
 </section>
-<section class="bar-split" aria-labelledby="bar-h">
+<section class="bar-split" id="bar" aria-labelledby="bar-h">
   {ph('bar-shelves', '', '(max-width:760px) 100vw, 50vw')}
-  <div class="rv"><span class="label label--light">The bar</span><h2 id="bar-h">Cold drinks, warm evenings</h2><p>A full bar with stools at the counter, ice buckets for the table and drinks carried out to the pool.</p><a class="btn btn--light" href="{WA}" target="_blank" rel="noopener">Reserve a table on WhatsApp</a></div>
+  <div class="rv"><span class="label label--light">The bar</span><h2 id="bar-h">Cold drinks, warm evenings</h2><p>A full bar with stools at the counter, ice buckets for the table and drinks carried out to the pool.</p><p class="bar-h">{told('dining.hours.bar', DH('bar'), 'Ask the bar hours')}</p><a class="btn btn--light" href="{wa('Hello, The Breez. I would like to reserve a table.')}" target="_blank" rel="noopener">Reserve a table on WhatsApp</a></div>
 </section>
-<section class="sec" aria-labelledby="share-h">
+<section class="sec" id="groups" aria-labelledby="share-h">
   <div class="wrap find">
-    <div class="rv"><span class="label">Gather</span><h2 class="h-l" id="share-h" style="margin:.3em 0 .5em">A table for everyone</h2><p class="lead">From a quick lunch to a long family dinner or an event buffet for hundreds, tell us what you are planning.</p><div class="btn-row" style="margin-top:20px"><a class="btn btn--solid" href="meetings.html#enquire">Plan a group meal</a></div></div>
+    <div class="rv"><span class="label">Gather</span><h2 class="h-l" id="share-h" style="margin:.3em 0 .5em">A table for everyone</h2><p class="lead">From a quick lunch to a long family dinner or an event buffet for hundreds, tell us what you are planning.</p><div class="btn-row" style="margin-top:20px"><a class="btn btn--solid" href="meetings.html?event=Catering#enquire">Plan a group meal</a><a class="btn" href="{wa('Hello, The Breez. I would like to book a table for a group.')}" target="_blank" rel="noopener">Book a group table on WhatsApp</a></div></div>
     {ph('group-dinner', 'ratio-4-3 rv', '(max-width:760px) 100vw, 50vw')}
   </div>
 </section>'''
@@ -995,7 +1177,7 @@ def event_form():
     return f'''<div class="form-panel" id="enquire">
   <div><span class="label">Enquiry</span><h2>Tell us about your event</h2><p class="muted" style="margin-top:8px">Reception replies with availability, set-up options and a quote.</p></div>
   <form class="form-grid" data-form="event" novalidate>
-    <label class="field" data-label="Event type">Event type<select name="event" required><option value="">Choose…</option><option>Conference / meeting</option><option>Training / workshop</option><option>Wedding</option><option>Ruracio</option><option>Birthday</option><option>Garden party</option><option>Other</option></select></label>
+    <label class="field" data-label="Event type">Event type<select name="event" required><option value="">Choose…</option><option>Conference / meeting</option><option>Training / workshop</option><option>Corporate event</option><option>Wedding</option><option>Ruracio</option><option>Birthday</option><option>Garden party</option><option>Catering</option><option>Other</option></select></label>
     <label class="field" data-label="Preferred date">Preferred date<input type="date" name="date" required></label>
     <label class="field" data-label="Expected guests">Expected guests<input type="number" name="guests" min="1" inputmode="numeric" required></label>
     <label class="field" data-label="Preferred arrangement">Preferred arrangement<select name="setup"><option value="">Not sure</option><option>Classroom</option><option>Theatre</option><option>Banquet</option><option>Marquee on the lawn</option></select></label>
@@ -1013,6 +1195,26 @@ def event_form():
 def status_box():
     # site.js swaps the heading and message for the channel used: WhatsApp, the email endpoint, or the guest's email app
     return f'''<div class="form-status" role="status" aria-live="polite"><b data-head>Your request is ready to send</b><p>Reference <strong data-ref></strong>. <span data-body>We opened WhatsApp with your details. Press send there. If it did not open, use one of these:</span></p><div class="btn-row"><a class="btn btn--wa" data-wa href="{WA}" target="_blank" rel="noopener">{ICON['wa']} Send on WhatsApp</a><a class="btn" data-mail href="mailto:{EMAIL}">{ICON['mail']} Send by email</a></div><p class="small">Nothing is booked yet. Reception confirms availability and rate by reply.</p></div>'''
+
+def occasions():
+    """08: what guests are planning, each opening the enquiry with its type chosen (meetings.html?event=...#enquire),
+    and the packages whose prices the hotel has approved. Proposed prices stay in the dashboard."""
+    ev = CONTENT['events']
+    occ = ''.join(f'<li><a href="meetings.html?event={urllib.parse.quote_plus(o["form"])}#enquire" data-event="{html.escape(o["form"], quote=True)}">'
+                  f'<span class="oc-n">{i:02d}</span><span class="oc-t">{html.escape(o["name"])}</span><span class="oc-d">{html.escape(o["desc"])}</span>'
+                  f'<span class="oc-a">Ask for a quotation <span aria-hidden="true">&rarr;</span></span></a></li>' for i, o in enumerate(ev['occasions'], 1))
+    pk = [x for x in ev['packages'] if shown(x['price'])]
+    pkh = ('<dl class="oc-pk">' + ''.join(f'<div><dt>{html.escape(x["name"])}</dt><dd>{fact(f"events.packages.{x["id"]}.price", x["price"], "", "kes")} '
+           f'<small>{html.escape(x["unit"])}. {html.escape(x["includes"])}</small></dd></div>' for x in pk) + '</dl>') if pk else           '<p class="oc-note">Every event is quoted for its date, numbers and set-up. Reception replies with a written quotation, usually the same day.</p>'
+    return f'''<section class="oc" id="occasions" aria-labelledby="oc-h">
+  <div class="oc-in">
+    <p class="me-tier"><span>occasions &amp; quotations</span>08</p>
+    <h2 id="oc-h" class="me-h2">What are you planning?</h2>
+    <ol class="oc-l">{occ}</ol>
+    {pkh}
+    <p class="oc-more"><a class="me-link" href="gallery.html#events">Photographs of past events</a><a class="me-link" href="rooms.html#packages">Rooms for your guests</a><a class="me-link" href="dining.html#catering">Catering</a></p>
+  </div>
+</section>'''
 
 def meetings():
     """Meetings & events: an editorial journey in the manner of Casa Angelina (full-screen opening, vertical
@@ -1162,6 +1364,7 @@ def meetings():
     <p class="me-small">Photographed at The Breez.</p>
   </div>
 </section>
+{occasions()}
 <section class="me-enq" aria-labelledby="enq-h">
   <div class="me-enq-copy rv">
     {tier('enquiry', '09')}
@@ -1183,9 +1386,16 @@ def meetings():
   </div>
 </section>'''
 
+# where a photograph leads from the gallery viewer
+CAT_LINK = {'rooms': ('rooms.html', 'See the rooms'), 'pools': ('pools.html', 'The pools'), 'dining': ('dining.html', 'Dining'),
+            'conference': ('meetings.html', 'Meetings and events'), 'events': ('meetings.html#occasions', 'Plan an event'),
+            'gardens': ('meetings.html#occasions', 'Garden events'), 'exterior': ('contact.html#directions', 'Find the hotel'),
+            'interiors': ('about.html', 'About the hotel'), 'people': ('about.html', 'About the hotel')}
+
 def gallery():
     cats = ['exterior', 'gardens', 'pools', 'rooms', 'interiors', 'dining', 'conference', 'events', 'people']
-    items = [k for c in cats for k, m in IMAGES.items() if m['cat'] == c]
+    hidden = set(CONTENT.get('gallery', {}).get('hidden', []))   # photographs hidden in the dashboard
+    items = [k for c in cats for k, m in IMAGES.items() if m['cat'] == c and k not in hidden]
     for k in items: USED.add(k)
     # the living archive: the same photographs, played as an exhibition in three frames (effects.js, [data-gx])
     tw = twins(items)
@@ -1195,7 +1405,7 @@ def gallery():
            'poolside-meal-juice', 'room-desk-armchair', 'restaurant-interior-blue', 'courtyard-fountain-gazebos', 'stew-plate', 'gazebo-cypress']
     gx_frames = ''.join(f'<figure class="gx-f" style="--s:{EXP_SPANS[i]}"><img class="on" src="{IMAGES[k]["rel"]}-800.webp" alt="{html.escape(ALT.get(k, ""), quote=True)}" loading="lazy" decoding="async" data-k="{IMAGES[k]["rel"]}"></figure>'
                         for i, k in enumerate(GX0))
-    chips = '<button type="button" data-filter="all" aria-pressed="true">All</button>' + ''.join(f'<button type="button" data-filter="{c}" aria-pressed="false">{CAT_LABEL[c]}</button>' for c in cats if any(IMAGES[k]['cat'] == c for k in items))
+    chips = '<button type="button" data-filter="all" aria-pressed="true">All</button>' + ''.join(f'<button type="button" id="{c}" data-filter="{c}" aria-pressed="false">{CAT_LABEL[c]}</button>' for c in cats if any(IMAGES[k]['cat'] == c for k in items))
     LQ = [('pool-garden-view', 'The pool court, beneath the guest wing'), ('hall-banquet-gold', 'A banquet hall dressed in gold'), ('room-grey-bedding', 'A room made up for the night'),
           ('marquee-lawn', 'A marquee raised on the lawn'), ('pool-lawn-view', 'Water, lawn and shade'), ('main-building-facade', 'The main building, under a clear sky')]
     for k, *_ in LQ: USED.add(k)
@@ -1208,7 +1418,8 @@ def gallery():
             ['building-palms-pool-court', 'poolside-meal-juice', 'lounge-rattan-sofas', 'marquee-lawn', 'pool-lanes', 'garden-party-balloons', 'veranda-corridor', 'roast-meat', 'wing-and-garden']]
     def tile(k, twin):
         a_ = html.escape(ALT[k], quote=True)
-        return (f'<a class="gh-t" href="{IMAGES[k]["rel"]}-1600.webp" data-alt="{a_}" data-caption="{a_}"'
+        go, gl = CAT_LINK.get(IMAGES[k]['cat'], ('', ''))
+        return (f'<a class="gh-t" href="{IMAGES[k]["rel"]}-1600.webp" data-alt="{a_}" data-caption="{a_}" data-link="{go}" data-link-label="{gl}"'
                 f'{f" data-twin={chr(34)}{k}{chr(34)} tabindex={chr(34)}-1{chr(34)}" if twin else f" data-k={chr(34)}{k}{chr(34)}"}>{img(k, "(max-width:760px) 44vw, 20vw", alt="" if twin else None)}</a>')
     rows = ''.join(f'<div class="gh-row gh-row--{d}"><div class="gh-track">{"".join(tile(k, False) for k in r)}<span class="gh-copy" aria-hidden="true">{"".join(tile(k, True) for k in r)}</span></div></div>'
                    for d, r in zip('lr', ROWS))
@@ -1265,8 +1476,18 @@ def contact():
     <span class="cap">The gate on the Kisumu–Busia Road</span>
   </div>
 </section>
+{pathways('help-h', 'How can we help?', 'The quickest way <em>to the right answer.</em>', [
+    ('book.html', 'Book a room', 'Send your dates and room; reception confirms the rate'),
+    (wa('Hello, The Breez. I have a question.'), 'A general question', 'WhatsApp reception and get a reply'),
+    ('meetings.html#enquire', 'Plan an event', 'Weddings, birthdays, conferences and catering'),
+    (wa('Hello, The Breez. I would like a rate for a group booking of 5 rooms or more.'), 'Groups and long stays', 'Ask for a group rate'),
+    ('#directions', 'Directions', 'Kisumu&ndash;Busia Road, with secure parking'),
+    (TEL, 'Call reception', PHONE_DISPLAY),
+    ('mailto:' + EMAIL, 'Email', EMAIL),
+    ('faq.html', 'Questions and answers', 'Check-out, Wi-Fi, parking, pools and more'),
+], tone='stone')}
 <section class="ct-map" aria-label="Map"><iframe src="{MAP_EMBED}" title="Map showing The Breez Hotel in Busia" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></section>
-<section class="sec sec--stone" aria-labelledby="dir-h">
+<section class="sec sec--stone" id="directions" aria-labelledby="dir-h">
   <div class="wrap">
     {head('Getting here', '<span id="dir-h">Directions</span>', f'<a class="link" href="{MAP_LINK}" target="_blank" rel="noopener">Open in Google Maps</a>')}
     <div class="dirs rv">
@@ -1294,6 +1515,13 @@ def contact():
   </div>
 </section>'''
 
+def _times_answer():
+    ci, co = POL('checkin'), POL('checkout')
+    a = (f'Check-out is {co["value"][0].lower() + co["value"][1:]}, as listed. ' if shown(co) else '')
+    a += (f'Check-in is {ci["value"][0].lower() + ci["value"][1:]}. ' if shown(ci) else
+          f'Reception confirms the check-in time when you book, or <a href="{wa("Hello, The Breez. " + ci["ask"])}" target="_blank" rel="noopener">ask on WhatsApp</a>.')
+    return a.strip()
+
 # Answers use only facts the site already states; anything the hotel has not confirmed (times, prices, policies)
 # is answered by pointing to reception rather than guessed. See docs/HOTEL_INFORMATION_TO_CONFIRM.md.
 FAQ = [
@@ -1307,7 +1535,7 @@ FAQ = [
         ('How do I pay, and can I cancel?',
          'Nothing is charged on this website. Reception explains payment and cancellation terms when they confirm your stay.'),
         ('What are the check-in and check-out times?',
-         'Please ask reception when you book. They will confirm the times for your stay.'),
+         _times_answer()),
     ]),
     ('rooms', 'Rooms', [
         ('What rooms do you have?',
@@ -1316,16 +1544,20 @@ FAQ = [
          'Breakfast is listed as included with our rooms. Reception confirms what your rate includes when they reply.'),
         ('Is there Wi-Fi?', 'Yes. Free Wi-Fi is available throughout the building.'),
         ('Is there parking?', 'Yes. Secure parking is on site, inside the gate.'),
+        ('Is reception open at night?', 'Yes. Reception is open 24 hours, as listed on our booking-platform pages.'),
+        ('Is there laundry or room service?', 'Laundry and dry cleaning are available, and so is room service, as listed. '
+         f'<a href="{wa("Hello, The Breez. Do you offer laundry, and what does it cost?")}" target="_blank" rel="noopener">Ask about laundry charges</a>.'),
     ]),
     ('pools', 'Pools &amp; families', [
         ('Is there a pool for children?',
          'Yes. A kids&rsquo; pool sits beside the main pool. Children should be supervised by an adult.'),
         ('Can I visit the pool without staying?',
-         'Ask reception about day visits, pool hours and any charges. See the <a href="pools.html">Pools</a> page.'),
+         f'<a href="{wa("Hello, The Breez. Can day visitors use the pool, and what is the charge?")}" target="_blank" rel="noopener">Ask on WhatsApp</a> about day visits, pool hours and any charges. See the <a href="pools.html">Pools</a> page.'),
     ]),
     ('dining', 'Dining', [
         ('Is there a restaurant?',
-         'Yes. There is a restaurant, a bar and poolside service. Menus and opening hours come from the kitchen: ask reception or send a WhatsApp.'),
+         'Yes. There is a restaurant, a bar and poolside service. Menus and opening hours come from the kitchen: '
+         f'<a href="{wa("Hello, The Breez. What is on the menu today, and what are the restaurant hours?")}" target="_blank" rel="noopener">ask for today&rsquo;s menu on WhatsApp</a>. See <a href="dining.html">Dining</a>.'),
         ('Can you cater for a group or an event?',
          'Yes. Catering for meetings and celebrations is arranged with the team. <a href="meetings.html#enquire">Send an event enquiry</a>.'),
     ]),
@@ -1333,7 +1565,7 @@ FAQ = [
         ('Can I hold a meeting or conference?',
          'Yes. Meeting halls have a projector and screen and Wi-Fi. Send your date and expected numbers through the <a href="meetings.html#enquire">event enquiry</a> and reception replies with a quotation.'),
         ('Do you host weddings and celebrations?',
-         'Yes. The lawns, gazebos and marquees host weddings, ruracio, birthdays and garden parties. Set-up and catering are arranged with the team.'),
+         'Yes. The lawns, gazebos and marquees host weddings, ruracio, birthdays and garden parties. Set-up and catering are arranged with the team. <a href="meetings.html#occasions">Choose your occasion</a> and ask for a quotation.'),
     ]),
     ('location', 'Finding us', [
         ('Where is the hotel?',
@@ -1486,6 +1718,16 @@ return [
 ];
 '''
 
+def manage():
+    """/manage/: the content dashboard (a demonstration; see docs/CONTENT_MANAGEMENT.md). Never linked from the site.
+    Static files, plus the content it edits and the list of photographs the build published."""
+    d = OUT / 'manage'; d.mkdir()
+    for name in ('index.html', 'manage.css', 'manage.js', '.htaccess'): (d / name).write_bytes(_lf('src/manage/' + name))
+    (d / 'site.json').write_bytes(_lf('content/site.json'))
+    photos = [{'k': k, 'rel': m['rel'], 'cat': m['cat'], 'alt': ALT.get(k, ''), 'stock': m['stock']}
+              for k, m in sorted(IMAGES.items(), key=lambda x: (x[1]['cat'], x[0])) if k in USED]
+    (d / 'photos.json').write_text(json.dumps(photos, ensure_ascii=False), encoding='utf-8')
+
 def main():
     if OUT.exists(): shutil.rmtree(OUT)
     (OUT / 'assets').mkdir(parents=True); (OUT / 'images').mkdir()
@@ -1526,6 +1768,7 @@ def main():
         (OUT / 'api').mkdir()
         for name in ('enquiry.php', '.htaccess'): (OUT / 'api' / name).write_bytes(_lf('src/api/' + name))
         (OUT / 'api/config.php').write_text(api_config(), newline='\n')
+        manage()
     else:
         (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /lab/\nSitemap: {BASE_URL}sitemap.xml\n')
     urls = ''.join(f'<url><loc>{BASE_URL}{"" if s == "index" else s + ".html"}</loc><lastmod>{TODAY}</lastmod></url>' for s, *_ in pages + [('credits',)])

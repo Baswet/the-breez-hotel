@@ -31,7 +31,7 @@ async def main():
         for page_path in args:
             for w in WIDTHS:
                 pg = await b.new_page(viewport={'width': w, 'height': 900})
-                await pg.goto('http://localhost:8765/' + page_path)
+                await pg.goto(os.environ.get('QA_BASE', 'http://127.0.0.1:8765/') + page_path, wait_until='domcontentloaded'); await pg.wait_for_timeout(600)
                 h = await pg.evaluate('document.body.scrollHeight')
                 for y in range(0, h, 700):
                     await pg.evaluate(f'window.scrollTo(0,{y})'); await pg.wait_for_timeout(60)

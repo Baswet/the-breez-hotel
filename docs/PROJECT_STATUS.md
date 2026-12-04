@@ -25,6 +25,21 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED · NEEDS OWNER CONF
 | — | Staff tools (enquiry inbox, reservations, admin) | NOT STARTED, needs owner | Needs a MySQL database and user created by the owner (`docs/DATABASE_DESIGN.md`). Not needed for the public site. |
 | — | Hotel's own domain | NEEDS OWNER CONFIRMATION | Staging stays on the Institute's subdomain, hidden from search, until the hotel's domain is confirmed. |
 
+## Development phase: research, rooms, pathways, dashboard (2026-12-04)
+
+Branch `feature/rooms-content-dashboard-2026-12-04`. Not yet deployed: the live site is still the 47c7528 build until the owner approves deployment.
+
+| Area | Status | Where |
+|---|---|---|
+| Market research, competitor prices (13 hotels, KES), recommendations, owner checklist | COMPLETED | `docs/HOTEL_MARKET_RESEARCH.md`, `COMPETITOR_PRICE_COMPARISON.md`, `HOTEL_INFORMATION_RECOMMENDATIONS.md`, `HOTEL_INFORMATION_TO_CONFIRM.md` |
+| One content source (`content/site.json`) with statuses; proposals never shown publicly | COMPLETED | `docs/CONTENT_MANAGEMENT.md` |
+| Rooms page: index, a dossier per room (price, facts, photographs, book, ask, compare), comparison, packages, good to know, floating booking action | COMPLETED | `rooms.html` |
+| Pathways: Home "Plan your visit"; Dining index and hours; Pools facts; Events "What are you planning?" with prefilled enquiry; Gallery photos link to pages; Contact "How can we help?"; FAQ from content | COMPLETED | all pages |
+| Supplementary photography | COMPLETED (none needed) | `docs/IMAGE_SOURCE_REGISTER.md`. The expansion uses only the hotel's own photographs; the register lists the 12 credited stock photos already in use |
+| Content dashboard `/manage/` (passwordless demonstration, browser-only drafts, preview, publish, restore, export) | COMPLETED (demonstration) | `docs/CONTENT_MANAGEMENT.md`. The production publish endpoint needs the owner's decision |
+| Testing | COMPLETED | `docs/TESTING_REPORT.md` |
+| Live deployment | WAITING FOR APPROVAL | Back up first; `--update` package; never overwrite `api/config.php` |
+
 ## Waiting on the owner
 
 1. Confirm that `thebreezhotel@gmail.com` is the inbox for website enquiries and allow one TEST message; then set `'enabled' => true` in `api/config.php` on the server. (2026-12-04: owner chose to keep sending off for now.)

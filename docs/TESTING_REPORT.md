@@ -13,6 +13,29 @@ All form tests used fictional details. No email was sent to the hotel's inbox: s
 | Links and console | load every page at 1440 and 390 px; record JS errors, console errors and failed same-origin requests; request every internal link and `#anchor` | none |
 | Server integrity | upload `tools/verify_deploy.php`, open it, delete it | `"ok": true`, every manifest file matching |
 
+## Development phase: rooms, pathways, dashboard (local build, 2026-12-04)
+
+Branch `feature/rooms-content-dashboard-2026-12-04`, `build/cpanel/` served on 127.0.0.1:8765. Not yet deployed.
+
+| Check | Result |
+|---|---|
+| Customer journeys (pages, images, CSP, menu, gallery, lightbox, room→booking prefill, WhatsApp hand-off, FAQ, map), 1440 and 390 px | 147 / 148. The one failure is the known headless-only "Transition was aborted" message on `book.html`, which real Chrome does not show |
+| New behaviours (four dossiers, no proposed prices or times on the page, comparison toggles and minimum of one room, compare-add highlight, photographs button opens the viewer, Book this room prefills the form, floating action follows the room and hides over the comparison, Events occasion prefills the enquiry, `?event=` prefill, every occasion matches a form option, gallery `#rooms` filter, viewer links to a page, Dining anchors, Contact pathways, every in-page link on 8 pages resolves, preview hydration in this browser only), 1440 and 390 px | 67 / 67 |
+| Dashboard `/manage/` (all 9 sections render, noindex, not linked from the site, edit and approve a rate, effective dates hide a future rate, overview Approve, gallery hide, four-photograph limit, publish copies the draft and keeps a restore point, `?preview=published` shows the rate while the normal site is unchanged, unpublish, restore, export downloads the content file, axe on 6 sections, phone width with no sideways scroll, no script errors) | 33 / 33 |
+| Accessibility, axe WCAG 2.2 AA, 12 pages × 2 widths | 0 violations (fixed during the phase: package numerals, labels on the stone band, a definition list in the dashboard) |
+| Links and console sweep | 236 internal links and anchors resolve; no script errors. One external request (Google Fonts) timed out once on this connection |
+| Build-only features checked with temporary approved values, then restored byte for byte | Notice line renders; approved menu renders on Dining; a rate dated in the future stays "On request" |
+
+Found and fixed during the phase:
+- the Double Room strip repeated a photograph;
+- the room index labels overlapped on phones;
+- the floating action covered the comparison table;
+- balconies were claimed although platforms disagree (now "Ask us");
+- the "Ask" links were misaligned on the green band;
+- tel and email links were underlined in the pathways list;
+- the dashboard overflowed on phones;
+- `gallery.html#rooms` and `#events` had no anchor without the script.
+
 ## Results
 
 ### Local build

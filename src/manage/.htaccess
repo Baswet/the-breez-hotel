@@ -1,0 +1,9 @@
+# The Breez Hotel - content dashboard (demonstration). Generated from src/manage/.htaccess.
+# Not linked from the site and not indexed. To allow only the hotel's own internet connection, remove the "#" from the
+# two lines below and put the hotel's public IP address in place of 0.0.0.0 (cPanel shows it under "IP Blocker"):
+# Require ip 0.0.0.0
+# Require ip 127.0.0.1
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  Header set Cache-Control "no-store"
+</IfModule>

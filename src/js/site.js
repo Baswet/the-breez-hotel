@@ -185,14 +185,15 @@
   if (groups.length) {
     const box = document.createElement('div');
     box.className = 'lb'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Photo viewer');
-    box.innerHTML = '<span class="lb-n"></span><button class="lb-p" aria-label="Previous photo">‹</button><figure><img alt=""><figcaption></figcaption></figure><button class="lb-nx" aria-label="Next photo">›</button><button class="lb-x" aria-label="Close">×</button>';
+    box.innerHTML = '<span class="lb-n"></span><button class="lb-p" aria-label="Previous photo">‹</button><figure><img alt=""><figcaption></figcaption><a class="lb-go" hidden></a></figure><button class="lb-nx" aria-label="Next photo">›</button><button class="lb-x" aria-label="Close">×</button>';
     document.body.appendChild(box);
     let items = [], idx = 0, last = null;
-    const img = box.querySelector('img'), cap = box.querySelector('figcaption'), num = box.querySelector('.lb-n');
+    const img = box.querySelector('img'), cap = box.querySelector('figcaption'), num = box.querySelector('.lb-n'), go = box.querySelector('.lb-go');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const show = (i, dir = 0) => {
       idx = (i + items.length) % items.length; const a = items[idx];
       img.src = a.getAttribute('href'); img.alt = a.dataset.alt || ''; cap.textContent = a.dataset.caption || ''; num.textContent = `${idx + 1} / ${items.length}`;
+      go.hidden = !a.dataset.link; if (a.dataset.link) { go.href = a.dataset.link; go.textContent = (a.dataset.linkLabel || 'See more') + ' →'; }
       if (!still && img.animate) img.animate(dir ? [{ opacity: 0, transform: `translateX(${dir * 70}px) scale(.985)`, clipPath: dir > 0 ? 'inset(0 0 0 30%)' : 'inset(0 30% 0 0)' }, { opacity: 1, transform: 'none', clipPath: 'inset(0 0 0 0)' }] : [{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)' });
     };
     const close = () => { box.hidden = true; document.body.style.overflow = ''; if (last) last.focus(); };
@@ -225,6 +226,91 @@
     };
     links.forEach((a) => { a.addEventListener('mouseenter', () => show(a)); a.addEventListener('focus', () => show(a)); });
   });
+
+  /* header height for things that stick beneath it (Rooms index) */
+  if (hdr) { const setH = () => document.documentElement.style.setProperty('--hdr-h', hdr.offsetHeight + 'px'); setH(); let hq = 0; const q = () => { if (!hq) hq = requestAnimationFrame(() => { hq = 0; setH(); }); }; addEventListener('resize', q); addEventListener('scroll', q, { passive: true }); }
+
+  /* rooms: comparison, photographs, the index and the floating booking action */
+  const cmp = document.querySelector('[data-compare]');
+  const cmpT = document.querySelector('.rc-t');
+  const syncCmp = () => {
+    if (!cmp || !cmpT) return;
+    const on = [...cmp.querySelectorAll('input')].filter((i) => i.checked).map((i) => i.value);
+    cmpT.querySelectorAll('[data-col]').forEach((c) => c.classList.toggle('off', !on.includes(c.dataset.col)));
+    cmpT.style.setProperty('--cols', on.length);
+  };
+  if (cmp) cmp.addEventListener('change', (e) => {
+    const boxes = [...cmp.querySelectorAll('input')];
+    if (!boxes.some((b) => b.checked)) e.target.checked = true;   // always keep one room in view
+    syncCmp();
+  });
+  document.querySelectorAll('[data-compare-add]').forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.compareAdd, box = cmp && cmp.querySelector(`input[value="${id}"]`);
+    if (box) { box.checked = true; syncCmp(); }
+    const sec = document.getElementById('compare'); if (sec) sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (cmpT) { const cells = cmpT.querySelectorAll(`[data-col="${id}"]`); cells.forEach((c) => c.classList.add('hl')); setTimeout(() => cells.forEach((c) => c.classList.remove('hl')), 2600); }
+  }));
+  document.querySelectorAll('[data-photos]').forEach((b) => b.addEventListener('click', () => {
+    const first = document.querySelector(`.rd[data-room="${b.dataset.photos}"] .rd-strip a`); if (first) first.click();
+  }));
+  const rj = document.querySelector('.rj, .pn');
+  const rooms = [...document.querySelectorAll('.rd[data-room]')];
+  if (rj && 'IntersectionObserver' in window) {
+    const links = [...rj.querySelectorAll('a[href^="#"]')];
+    const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+    const io3 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => { const on = a.getAttribute('href') === '#' + e.target.id; a.classList.toggle('on', on); if (on) { const ol = rj.querySelector('ol'); ol.scrollLeft = a.parentElement.offsetLeft - 16; } }); }), { rootMargin: '-40% 0px -55% 0px' });
+    targets.forEach((t) => io3.observe(t));
+  }
+  if (rooms.length && 'IntersectionObserver' in window) {
+    const fl = document.createElement('div'); fl.className = 'rfloat'; fl.setAttribute('aria-hidden', 'true');
+    fl.innerHTML = '<span>Chosen: <b></b></span><a tabindex="-1" href="book.html">Book</a>';
+    document.body.appendChild(fl);
+    const nameEl = fl.querySelector('b'), link = fl.querySelector('a');
+    const pick = (el) => { const n = el.dataset.roomName; nameEl.textContent = n; link.href = 'book.html?room=' + encodeURIComponent(n).replace(/%20/g, '+'); };
+    pick(rooms[0]);
+    const arts = rooms.map((d) => document.getElementById(d.dataset.room)).filter(Boolean);
+    const io4 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const d = rooms.find((x) => x.dataset.room === e.target.id || x === e.target); if (d) pick(d); } }), { rootMargin: '-45% 0px -45% 0px' });
+    arts.concat(rooms).forEach((a) => io4.observe(a));
+    const hero = document.querySelector('.rp-hero'), close = document.querySelector('.rp-close');
+    const mid = () => arts.concat(rooms).some((a) => { const b = a.getBoundingClientRect(); return b.top < innerHeight * 0.6 && b.bottom > innerHeight * 0.4; });
+    const vis = () => { const past = hero ? hero.getBoundingClientRect().bottom < 0 : true; const end = close ? close.getBoundingClientRect().top < innerHeight : false; fl.classList.toggle('on', past && !end && mid()); };
+    addEventListener('scroll', vis, { passive: true }); vis();
+  }
+
+  /* gallery: open on a category from the address (gallery.html#rooms) */
+  if (location.hash) {
+    const f = document.querySelector(`[data-filters] button[data-filter="${CSS.escape(location.hash.slice(1))}"]`);
+    if (f) { f.click(); const arc = document.getElementById('arc-h'); if (arc) requestAnimationFrame(() => arc.scrollIntoView()); }
+  }
+
+  /* dashboard preview: ?preview=draft or ?preview=published shows content saved by the demonstration dashboard in this
+     browser only (localStorage). Nothing is sent anywhere, and other visitors never see it. */
+  const pv = new URLSearchParams(location.search).get('preview');
+  if (pv === 'draft' || pv === 'published') {
+    let data = null; try { data = JSON.parse(localStorage.getItem(pv === 'draft' ? 'breez-dash-draft' : 'breez-dash-published') || 'null'); } catch (e) { data = null; }
+    const SHOWN = ['confirmed', 'approved', 'listed'];
+    const get = (path) => path.split('.').reduce((o, k) => (o == null ? o : Array.isArray(o) ? o.find((x) => x.id === k) : o[k]), data);
+    if (data) {
+      document.querySelectorAll('[data-c]').forEach((el) => {
+        const f = get(el.dataset.c); if (!f || typeof f !== 'object') return;
+        const ok = SHOWN.includes(f.status) && f.value !== null && f.value !== '';
+        const v = ok ? f.value : null;
+        el.textContent = v === null ? (el.dataset.fb || '') : (el.dataset.fmt === 'kes' ? (v === 0 ? 'Included' : 'KES ' + Number(v).toLocaleString('en-GB')) : String(v));
+        el.classList.toggle('pv-changed', true);
+      });
+      const bar = document.createElement('div'); bar.className = 'pv-bar'; bar.setAttribute('role', 'status');
+      bar.innerHTML = `<b>Preview</b> ${pv === 'draft' ? 'draft' : 'published'} content from the demonstration dashboard, in this browser only. <a href="${location.pathname}">Leave preview</a>`;
+      document.body.prepend(bar);
+    }
+  }
+
+  /* meetings: an occasion fills the event type and goes to the enquiry, without reloading the page */
+  document.querySelectorAll('a[data-event]').forEach((a) => a.addEventListener('click', (e) => {
+    const sel = document.querySelector('#enquire select[name="event"]'); if (!sel) return;
+    e.preventDefault(); sel.value = a.dataset.event; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    const enq = document.getElementById('enquire'); enq.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', a.getAttribute('href')); setTimeout(() => sel.focus({ preventScroll: true }), 500);
+  }));
 
   /* year */
   document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });

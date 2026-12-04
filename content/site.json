@@ -1,0 +1,166 @@
+{
+  "_about": "The Breez Hotel: the single source for hotel facts, rooms, rates, policies, dining and events. tools/build_site.py builds the website from it; the dashboard (/manage/) edits it. Every value carries a status: confirmed or approved (from the hotel), listed (stated consistently by booking platforms), proposed (a recommendation, never shown on the public site), unknown (not shown). See docs/CONTENT_MANAGEMENT.md.",
+  "version": 1,
+  "updated": "2026-12-04",
+  "currency": "KES",
+  "rate_basis": "per room per night, bed and breakfast, taxes included",
+  "site": {
+    "notice": {"value": "", "status": "unknown", "link": "", "link_label": "", "note": "A one-line notice above the header on every page, e.g. a holiday offer. Shown only when approved."}
+  },
+  "gallery": {"hidden": []},
+  "rooms": [
+    {
+      "id": "single", "name": "Standard Single", "order": 1, "published": true, "accent": "sage",
+      "tagline": "One guest, one quiet room by the pool.",
+      "description": "For one guest: a single bed, a desk and the pool in view.",
+      "long": "The simplest way to stay at The Breez. A single bed made up fresh each day, a desk for an evening's work, a private bathroom with a shower, and the palm court and pool outside. Breakfast is part of the stay.",
+      "best_for": "Business travellers and solo visitors",
+      "bed": {"value": "1 single bed", "status": "listed"},
+      "sleeps": {"value": 1, "status": "listed"},
+      "size": {"value": null, "status": "unknown"},
+      "view": {"value": "Pool view", "status": "listed"},
+      "balcony": {"value": "Balcony", "status": "unknown", "note": "Platforms disagree (Orbitz lists no balcony). Confirm per room type."},
+      "climate": {"value": null, "status": "unknown"},
+      "bathroom": {"value": "Private bathroom with shower and toiletries", "status": "listed"},
+      "breakfast": {"value": "Included", "status": "listed"},
+      "extra_bed": {"value": "No extra bed", "status": "proposed"},
+      "amenities": [
+        {"label": "Free Wi-Fi", "status": "listed"}, {"label": "Flat-screen TV", "status": "listed"},
+        {"label": "Desk", "status": "listed"}, {"label": "Bottled water", "status": "listed"},
+        {"label": "Daily housekeeping", "status": "listed"}
+      ],
+      "rates": {"single": {"value": 4000, "status": "proposed"}, "double": {"value": null, "status": "unknown"}},
+      "photos": ["single-room", "bed-detail", "bathroom-toilet-basin", "room-desk"]
+    },
+    {
+      "id": "double", "name": "Double Room", "order": 2, "published": true, "accent": "stone",
+      "tagline": "A double bed for two, often under a four-poster.",
+      "description": "A double bed for two, often under a four-poster frame and a mosquito net, with the pool in view.",
+      "long": "The room most couples choose. A double bed, often dressed with a four-poster frame and a net, a private bathroom with a shower, a writing desk and the pool beyond the window. Breakfast for two is part of the stay.",
+      "best_for": "Couples and friends travelling together",
+      "bed": {"value": "1 double bed", "status": "listed"},
+      "sleeps": {"value": 2, "status": "listed"},
+      "size": {"value": null, "status": "unknown"},
+      "view": {"value": "Pool view", "status": "listed"},
+      "balcony": {"value": "Balcony", "status": "unknown", "note": "Platforms disagree (Orbitz lists no balcony). Confirm per room type."},
+      "climate": {"value": null, "status": "unknown"},
+      "bathroom": {"value": "Private bathroom with shower and toiletries", "status": "listed"},
+      "breakfast": {"value": "Included", "status": "listed"},
+      "extra_bed": {"value": "Extra bed for one adult or child", "status": "proposed"},
+      "amenities": [
+        {"label": "Free Wi-Fi", "status": "listed"}, {"label": "Flat-screen TV", "status": "listed"},
+        {"label": "Desk", "status": "listed"}, {"label": "Bottled water", "status": "listed"},
+        {"label": "Mosquito net", "status": "listed"}, {"label": "Daily housekeeping", "status": "listed"}
+      ],
+      "rates": {"single": {"value": 4500, "status": "proposed"}, "double": {"value": 5500, "status": "proposed"}},
+      "photos": ["room-double", "room-four-poster-window", "room-portrait"]
+    },
+    {
+      "id": "deluxe", "name": "Deluxe Room", "order": 3, "published": true, "accent": "sand",
+      "tagline": "Air conditioning and a view of the town.",
+      "description": "A double room with air conditioning and a city view, as listed.",
+      "long": "A cooler, more spacious double. Air conditioning for Busia's warm afternoons, an armchair and desk, a private bathroom with a shower, and windows looking over the town. Breakfast for two is part of the stay.",
+      "best_for": "Longer stays and guests who want air conditioning",
+      "bed": {"value": "1 double bed", "status": "listed"},
+      "sleeps": {"value": 2, "status": "listed"},
+      "size": {"value": null, "status": "unknown"},
+      "view": {"value": "City view", "status": "listed"},
+      "balcony": {"value": "Balcony", "status": "unknown", "note": "Platforms disagree (Orbitz lists no balcony). Confirm per room type."},
+      "climate": {"value": "Air conditioning", "status": "listed"},
+      "bathroom": {"value": "Private bathroom with shower and toiletries", "status": "listed"},
+      "breakfast": {"value": "Included", "status": "listed"},
+      "extra_bed": {"value": "Extra bed for one adult or child", "status": "proposed"},
+      "amenities": [
+        {"label": "Air conditioning", "status": "listed"}, {"label": "Free Wi-Fi", "status": "listed"},
+        {"label": "Flat-screen TV", "status": "listed"}, {"label": "Desk and armchair", "status": "listed"},
+        {"label": "Bottled water", "status": "listed"}, {"label": "Daily housekeeping", "status": "listed"}
+      ],
+      "rates": {"single": {"value": 5500, "status": "proposed"}, "double": {"value": 6500, "status": "proposed"}},
+      "photos": ["room-grey-bedding", "room-net-portrait", "room-desk-armchair", "bed-towel-art-2"]
+    },
+    {
+      "id": "king", "name": "King Room", "order": 4, "published": true, "accent": "green",
+      "tagline": "The largest bed in the hotel, over the pool.",
+      "description": "The largest bed in the hotel, with air conditioning and a view over the pool.",
+      "long": "Our most generous room. A large double bed, air conditioning, a fridge and television, a vanity and a private bathroom with a shower, with the pool below. Breakfast for two is part of the stay.",
+      "best_for": "Special occasions and guests who want the most space",
+      "bed": {"value": "1 large double bed", "status": "listed"},
+      "sleeps": {"value": 2, "status": "listed"},
+      "size": {"value": null, "status": "unknown"},
+      "view": {"value": "Pool view", "status": "listed"},
+      "balcony": {"value": "Balcony", "status": "unknown", "note": "Platforms disagree (Orbitz lists no balcony). Confirm per room type."},
+      "climate": {"value": "Air conditioning", "status": "listed"},
+      "bathroom": {"value": "Private bathroom with shower and toiletries", "status": "listed"},
+      "breakfast": {"value": "Included", "status": "listed"},
+      "extra_bed": {"value": "Extra bed for one adult or child", "status": "proposed"},
+      "amenities": [
+        {"label": "Air conditioning", "status": "listed"}, {"label": "Fridge", "status": "listed"},
+        {"label": "Free Wi-Fi", "status": "listed"}, {"label": "Flat-screen TV", "status": "listed"},
+        {"label": "Vanity", "status": "listed"}, {"label": "Daily housekeeping", "status": "listed"}
+      ],
+      "rates": {"single": {"value": 6500, "status": "proposed"}, "double": {"value": 7500, "status": "proposed"}},
+      "photos": ["room-fridge-tv", "room-tv-fridge", "room-vanity", "bathroom-shower"]
+    }
+  ],
+  "meal_plans": [
+    {"id": "bb", "name": "Bed & breakfast", "desc": "Your room and breakfast each morning. Every room rate includes it.", "price": {"value": 0, "status": "listed"}, "unit": "included"},
+    {"id": "hb", "name": "Half board", "desc": "Breakfast plus lunch or dinner in the restaurant or by the pool.", "price": {"value": 1200, "status": "proposed"}, "unit": "per person per night, added to the room rate"},
+    {"id": "fb", "name": "Full board", "desc": "Breakfast, lunch and dinner: the easy choice for conferences and long stays.", "price": {"value": 2200, "status": "proposed"}, "unit": "per person per night, added to the room rate"}
+  ],
+  "extras": [
+    {"id": "extra_adult", "label": "Extra adult on an extra bed (Double, Deluxe, King)", "price": {"value": 1500, "status": "proposed"}, "unit": "per night, breakfast included"},
+    {"id": "child_0_3", "label": "Children up to 3, sharing", "price": {"value": 0, "status": "proposed"}, "unit": "free"},
+    {"id": "child_4_12", "label": "Children 4 to 12, sharing, with breakfast", "price": {"value": 1000, "status": "proposed"}, "unit": "per night"},
+    {"id": "breakfast_visitor", "label": "Breakfast for a visitor", "price": {"value": 1000, "status": "proposed"}, "unit": "per person"}
+  ],
+  "policies": [
+    {"id": "checkin", "label": "Check-in", "value": "From 2:00 pm", "status": "proposed", "ask": "What time is check-in?"},
+    {"id": "checkout", "label": "Check-out", "value": "By 10:00 am", "status": "listed", "ask": "What time is check-out?"},
+    {"id": "reception", "label": "Reception", "value": "Open 24 hours", "status": "listed", "ask": "Is reception open at night?"},
+    {"id": "breakfast_hours", "label": "Breakfast", "value": "6:30 to 10:00 am, included with every room", "status": "proposed", "ask": "What time is breakfast served?"},
+    {"id": "wifi", "label": "Wi-Fi", "value": "Free, in rooms and around the hotel", "status": "listed", "ask": "Is there Wi-Fi in the rooms?"},
+    {"id": "parking", "label": "Parking", "value": "Free, secure and on site", "status": "listed", "ask": "Is there parking at the hotel?"},
+    {"id": "housekeeping", "label": "Housekeeping", "value": "Daily", "status": "listed", "ask": "Is housekeeping daily?"},
+    {"id": "laundry", "label": "Laundry", "value": "Laundry and dry cleaning available", "status": "listed", "ask": "Do you offer laundry, and what does it cost?"},
+    {"id": "children", "label": "Children", "value": "Welcome. Under 4s stay free sharing with parents", "status": "proposed", "ask": "What do you charge for children sharing our room?"},
+    {"id": "payment", "label": "Payment", "value": "M-Pesa, cash, Visa and Mastercard", "status": "proposed", "ask": "Which payment methods do you accept?"},
+    {"id": "cancellation", "label": "Cancellation", "value": "Free until 48 hours before arrival; after that the first night is charged", "status": "proposed", "ask": "What is your cancellation policy?"},
+    {"id": "smoking", "label": "Smoking", "value": "Non-smoking rooms; designated outdoor areas", "status": "listed", "ask": "Can I smoke in the room?"}
+  ],
+  "pools": [
+    {"id": "pool_hours", "label": "Hours", "value": "8:00 am to 6:00 pm daily", "status": "proposed", "ask": "What are the pool hours?"},
+    {"id": "pool_guests", "label": "Who", "value": "Hotel guests", "status": "confirmed", "ask": "Can day visitors use the pool?"},
+    {"id": "pool_visitors", "label": "Day visitors", "value": "KES 500 adults, KES 300 children, towel included", "status": "proposed", "ask": "Can day visitors swim, and what is the charge?"},
+    {"id": "pool_kids", "label": "Families", "value": "Kids' pool for under 12s, with an adult present at all times", "status": "proposed", "ask": "Is there a pool for children?"},
+    {"id": "pool_lifeguard", "label": "Lifeguard", "value": null, "status": "unknown", "ask": "Is there a lifeguard at the pool?"}
+  ],
+  "dining": {
+    "hours": [
+      {"id": "breakfast", "label": "Breakfast", "value": "6:30 to 10:00 am", "status": "proposed", "ask": "What time is breakfast served?"},
+      {"id": "restaurant", "label": "Lunch and dinner", "value": "12:00 to 10:00 pm", "status": "proposed", "ask": "What are the restaurant hours?"},
+      {"id": "bar", "label": "Bar", "value": "10:00 am to midnight", "status": "proposed", "ask": "What are the bar hours?"},
+      {"id": "room_service", "label": "Room service", "value": "Available", "status": "listed", "ask": "Do you offer room service?"}
+    ],
+    "cuisine": {"value": "Kenyan and continental cooking: grills, stews, rice and chips, fresh juices", "status": "listed"},
+    "requests": {"value": "Vegetarian dishes and children's portions on request", "status": "proposed"},
+    "menu": []
+  },
+  "events": {
+    "occasions": [
+      {"id": "wedding", "name": "Weddings and ruracio", "desc": "Garden ceremonies, marquees on the lawn and receptions by the fountain.", "form": "Wedding"},
+      {"id": "birthday", "name": "Birthdays and celebrations", "desc": "A gazebo or a corner of the lawn, food from our kitchen, and the pool for the children.", "form": "Birthday"},
+      {"id": "conference", "name": "Conferences and meetings", "desc": "Halls with a projector and Wi-Fi, tea breaks and lunch, rooms for delegates.", "form": "Conference / meeting"},
+      {"id": "corporate", "name": "Corporate events and team days", "desc": "Launches, retreats and end-of-year parties, indoors or in the gardens.", "form": "Corporate event"},
+      {"id": "catering", "name": "Catering", "desc": "Buffets and set menus for your guests, served here at The Breez.", "form": "Catering"}
+    ],
+    "packages": [
+      {"id": "conf_full", "name": "Full-day conference", "includes": "Hall, projector and screen, Wi-Fi, two tea breaks with snacks, buffet lunch with a soda, water, stationery", "price": {"value": 2800, "status": "proposed"}, "unit": "per person"},
+      {"id": "conf_half", "name": "Half-day conference", "includes": "Hall, projector, one tea break, lunch, water", "price": {"value": 2200, "status": "proposed"}, "unit": "per person"},
+      {"id": "conf_res", "name": "Residential conference", "includes": "Single room, full board and the full-day package", "price": {"value": 8500, "status": "proposed"}, "unit": "per person per day"},
+      {"id": "hall_only", "name": "Hall hire", "includes": "The hall for the day, without catering", "price": {"value": 10000, "status": "proposed"}, "unit": "per day"},
+      {"id": "birthday", "name": "Birthday or celebration", "includes": "Lawn or gazebo; catering from KES 1,200 per person", "price": {"value": 5000, "status": "proposed"}, "unit": "venue, from"},
+      {"id": "wedding", "name": "Wedding or ruracio", "includes": "Garden or marquee venue for 100 or more guests; buffet from KES 1,500 per person; marquee quoted separately", "price": {"value": 30000, "status": "proposed"}, "unit": "venue, from"}
+    ],
+    "capacity": {"value": null, "status": "unknown"}
+  }
+}

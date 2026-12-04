@@ -31,7 +31,7 @@ Status: **C** confirmed · **L** listed by booking platforms · **P** proposed �
 | Extra adult; children | not shown | 1,500; 0–3 free; 4–12 KES 1,000 | P |
 | Number of rooms of each type | not shown | Platforms say 37 or 43 in total | ? |
 | Room sizes | not shown | none published anywhere | ? |
-| Balconies | "as listed" | Platforms disagree (Orbitz says none) | L, conflicting |
+| Balconies | "Ask us" (removed the "as listed" claim on 2026-12-04 because platforms disagree) | Platforms disagree (Orbitz says none) | ?, conflicting |
 | Bathroom | not detailed | Kayak: private bathroom with shower (rainfall head), toiletries | L |
 | In-room | Wi-Fi | Kayak: LCD TV, desk, bottled water; Trip.com: telephone, bathrobes | L |
 | Fan or air conditioning in Single and Double | AC "not listed" | — | ? |

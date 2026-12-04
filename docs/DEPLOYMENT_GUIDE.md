@@ -52,6 +52,25 @@ The working website, on the owner's cPanel account in its own folder, until the 
 
 **Smaller updates.** Keep a copy of the `build/MANIFEST.sha256` that is live, rebuild, then `python tools/package_cpanel.py --update that-copy.sha256`. It writes `build/breez-update.zip` with only the new or changed files and the new manifest, and lists any file to delete on the server. It never includes `api/config.php`, so the server's email setting is kept. Back up, upload, extract it over the site, then run step 7 as usual.
 
+### Next deployment: rooms, pathways and dashboard (prepared, waiting for approval)
+
+1. **Back up first.** Compress the document root to `~/breez-backups/site-YYYYMMDD-v3-before-rooms.zip`. Never overwrite an existing backup.
+2. Run `python tools/package_cpanel.py --update <copy of the live MANIFEST.sha256>`. The update package carries:
+   - the changed pages, `assets/` and `content`;
+   - the new `manage/` folder: `index.html`, `manage.css`, `manage.js`, `.htaccess`, `site.json`, `photos.json`.
+
+   It never includes `api/config.php`.
+3. Upload the package, extract it over the site, then run `verify_deploy.php`. Delete the zip and the script afterwards.
+4. Check the live site:
+   - the Rooms page;
+   - the booking prefill;
+   - the WhatsApp hand-offs;
+   - the Events prefill;
+   - `/manage/` opens, and shows `X-Robots-Tag: noindex`.
+5. **Optional (owner).** Limit `/manage/` to the hotel's IP address (`manage/.htaccess`), or protect it with cPanel Directory Privacy. The owner sets the password.
+
+**Rollback.** Extract `site-YYYYMMDD-v3-before-rooms.zip`, as below. The booking workflow (`book.html`, the WhatsApp and email hand-off, `api/enquiry.php`) is unchanged by this release apart from the new prefill links that lead into it.
+
 ### Rolling back
 
 Delete the site files from the document root (keep `.well-known`, `cgi-bin`, `.user.ini`, `php.ini`), extract the most recent zip from `~/breez-backups/`, and restore the `.htaccess` from that backup.
