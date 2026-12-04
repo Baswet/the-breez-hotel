@@ -24,10 +24,10 @@ The Breez Hotel is a hotel on the Kisumu–Busia Road in Busia, western Kenya, n
 | Stage | Scope | Status |
 | --- | --- | --- |
 | 1. Research | Public sources, social media, competitors, design references | Done |
-| 2. Design | Three concepts, chosen direction, design system | In progress |
-| 3. Frontend | All pages, responsive, interactive forms (no live back end) | Planned |
-| 4. Back end | Enquiry storage, notifications, admin dashboard, optional payments | Planned |
-| 5. Launch | Hotel approval of content, rates and photos; hosting and domain | Planned |
+| 2. Design | Three concepts, chosen direction, design system | Done — `heroes-v2` direction live |
+| 3. Frontend | All pages, responsive, interactive forms (no live back end) | Live (`gh-pages`); FAQ page still missing — see `docs/PROJECT_AUDIT.md` |
+| 4. Back end | Enquiry storage, notifications, admin dashboard, optional payments | Planned — see `docs/IMPLEMENTATION_ROADMAP.md`, blocked on hosting decision in `docs/PRODUCT_DECISIONS.md` |
+| 5. Launch | Hotel approval of content, rates and photos; hosting and domain | Frontend preview live on GitHub Pages; production-domain launch still pending |
 
 ## Principles
 

@@ -43,57 +43,49 @@ Warm and welcoming, polished but true to a mid-range town hotel — not an imita
 
 Editorial serif headings with a clean sans-serif body. Three homepage directions are being explored — see [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md).
 
-## Planned pages
+## Pages
 
-| Page | Main content |
-| --- | --- |
-| Home | Hero, availability request bar, rooms, pool, dining, conferences, gallery, reviews, location |
-| Rooms | Room categories, details, galleries, room comparison, enquiry |
-| Dining | Restaurant and bar, digital menu with categories |
-| Pool | Pool and garden, hours and day-visit information |
-| Conferences & events | Meeting rooms, events and celebrations, quotation request |
-| Gallery | Filterable photo gallery with lightbox |
-| Offers | Packages approved by the hotel |
-| About | The hotel's story and setting |
-| Contact | Map, directions, phone, WhatsApp, enquiry form |
-| FAQ | Booking, check-in, payment, children, parking and more |
+| Page | Main content | Status |
+| --- | --- | --- |
+| Home | Cinematic cover, Book/Explore CTAs, mobile Call/WhatsApp/Book dock | Live |
+| Rooms | Four room categories, comparison table, enquiry | Live |
+| Pools | Main and kids' pools, garden | Live |
+| Dining | Restaurant and bar | Live |
+| Meetings & Events | Meeting halls, weddings/garden parties, quotation request | Live |
+| Gallery | Filtered photo gallery with lightbox | Live |
+| About | The hotel's story and setting | Live |
+| Contact | Map, directions, phone, WhatsApp, enquiry form | Live |
+| Book | Dated stay request, WhatsApp + email hand-off | Live |
+| FAQ | Booking, check-in, payment, children, parking and more | **Not built yet** — see `docs/IMPLEMENTATION_ROADMAP.md` |
 
 ## Technology
 
-Planned for the first (frontend) stage: semantic **HTML**, **CSS** and **vanilla JavaScript**, with no framework and no build step, so the site runs on ordinary shared hosting. Booking and quotation forms will work on the page (date checks, number of nights) and be wired to a back end in stage two.
+Semantic **HTML**, **CSS** and **vanilla JavaScript**, no framework, no build-time dependency beyond Python — `tools/build_site.py` generates every page of `site/` from its own embedded content and image manifest. The site runs on ordinary static hosting (currently GitHub Pages). Enquiry forms work entirely on the page today (date checks, number of nights, WhatsApp-prepared message with a reference number, email fallback); they are not yet wired to a back end — see `docs/IMPLEMENTATION_ROADMAP.md` for that work.
 
-The repository currently contains:
+The repository currently contains (on `main`/`heroes-v2`, the live branch):
 
 ```text
 the-breez-hotel/
 ├── README.md
 ├── .gitignore
-├── design/
-│   └── illustrations/      Original SVG concept illustrations
+├── src/                    Source for the build: lab.html, css/, js/
+├── site/                   Generated output actually deployed to gh-pages
+├── assets/                 Design tokens, SVG illustrations, image sources
+├── design/, design-references/, design-review/, design-laboratory/, concepts/
+│                           Design research and the record of how the design was chosen
+├── research/
+│   └── design-experiments/ 26 standalone HTML/CSS experiments
+├── backups/
 ├── docs/
-│   ├── PROJECT_OVERVIEW.md
-│   ├── DESIGN_DIRECTION.md
-│   ├── RESEARCH_NOTES.md
-│   ├── ASSETS_AND_LICENSING.md
-│   ├── DEPLOYMENT_GUIDE.md
-│   └── images/
+│   ├── PROJECT_OVERVIEW.md, PROJECT_AUDIT.md, PRODUCT_DECISIONS.md,
+│   │   IMPLEMENTATION_ROADMAP.md, HOTEL_INFORMATION_TO_CONFIRM.md
+│   ├── DESIGN_DIRECTION.md, RESEARCH_NOTES.md, ASSETS_AND_LICENSING.md
+│   ├── DEPLOYMENT_GUIDE.md, identity-studies/, research/, images/
 └── tools/
-    └── make_illustrations.py   Regenerates the SVG illustrations
+    ├── build_site.py        Generates site/ from embedded content
+    ├── check_pages.py       Responsive QA at 1920/1440/1024/768/390/360 px
+    └── make_illustrations.py, make_botanical.py, make_rooms_art.py, brand_marks.py
 ```
-
-On the `design-lab` branch you will also find:
-
-```text
-assets/css/tokens.css, base.css   Design system (CSS variables + components)
-assets/js/site.js                 Reveal, lightbox, filters, menus, booking-request logic
-research/design-experiments/      26 standalone HTML/CSS experiments
-design-laboratory/index.html      All techniques side by side
-concepts/                         Three homepage concepts (A, B, C)
-design-review/index.html          Review environment: devices, mobile, compare, colour, inspiration
-tools/check_pages.py              Responsive QA at 1920/1440/1024/768/390/360 px
-```
-
-`site/` (the website itself) will be added in the build stage.
 
 ## Getting started
 
@@ -107,7 +99,7 @@ cd the-breez-hotel
 python3 tools/make_illustrations.py design/illustrations
 ```
 
-Once the site exists, it will be previewed with any static server, for example:
+Preview the already-built site with any static server, for example:
 
 ```bash
 python3 -m http.server 8000 --directory site
@@ -116,10 +108,10 @@ python3 -m http.server 8000 --directory site
 ## Roadmap
 
 1. **Research** — hotel facts, social media, competitors, design references. *Done; findings held privately until the hotel approves them.*
-2. **Design** — three homepage concepts, then one chosen direction. *In progress.*
-3. **Frontend build** — all pages, responsive layouts, gallery, menu, enquiry forms. *Next.*
-4. **Back end** — booking and quotation requests, email and WhatsApp notifications, admin dashboard.
-5. **Launch** — only after hotel management approves content, photos and rates.
+2. **Design** — three homepage concepts, then one chosen direction (Casa Angelina/Bergen Harbour/Passalacqua-influenced). *Done — live on `gh-pages`.*
+3. **Frontend build** — all pages, responsive layouts, gallery, menu, enquiry forms. *Done, except the FAQ page.*
+4. **Back end** — enquiry storage, notifications, admin dashboard. *Planned — see `docs/IMPLEMENTATION_ROADMAP.md` and `docs/PRODUCT_DECISIONS.md` (hosting decision pending).*
+5. **Launch** — only after hotel management approves content, photos and rates, and the back end is live. *Frontend preview already live on GitHub Pages; production-domain launch pending.*
 
 ## Content and assets
 
