@@ -18,9 +18,9 @@ The frontend is static HTML, CSS and JavaScript, hosted as a preview on GitHub P
 2. Publish by building (`python3 tools/build_site.py`) and pushing the contents of `site/` to `gh-pages`.
 3. This preview does not accept real bookings — forms hand off to the guest's own WhatsApp/email client, and reception confirms by reply.
 
-## cPanel staging: breez.germaineinstitute.ac.ke
+## Live website (cPanel): https://breez.germaineinstitute.ac.ke
 
-A **temporary staging** address on the owner's cPanel account, in its own folder. It is not the hotel's approved public domain, and it is kept out of search results (`X-Robots-Tag`, meta `noindex`, `robots.txt`). It shares the account with the Germaine Institute sites; nothing here touches their folders, apps or settings.
+The working website, on the owner's cPanel account in its own folder, until the hotel's permanent domain is confirmed (owner decision, 2026-12-04). The cPanel build uses this address for canonical links, Open Graph and the sitemap (`BREEZ_HOST` changes it), leaves out the design lab, and is kept out of search results (`X-Robots-Tag`, meta `noindex`, `robots.txt`) until the permanent domain exists. It shares the account with the Germaine Institute sites; nothing here touches their folders, apps or settings.
 
 | Item | Value |
 |---|---|
@@ -28,7 +28,8 @@ A **temporary staging** address on the owner's cPanel account, in its own folder
 | Outside the web root | `~/breez-data/` (rate-limit counters, outcome log; later the database settings) |
 | HTTPS | Valid certificate on the subdomain; `.htaccess` redirects HTTP to HTTPS |
 | PHP | 7.4.33 (account default, reported by `verify_deploy.php`); `enquiry.php` uses nothing newer |
-| Backups | `~/breez-backups/site-20261204-before-first-deploy.zip` (empty folder as created), `site-20261204-v1-deployed.zip` (first deploy, before the accessibility update) |
+| Backups | `~/breez-backups/`: `site-20261204-before-first-deploy.zip` (empty folder as created), `site-20261204-v1-deployed.zip` (first deploy), `site-20261204-v2-before-live.zip` (before the live build) |
+| Source | GitHub `Baswet/the-breez-hotel`, branch `docs/phase1-audit-2026-12-03` (pushed 2026-12-04). `main` and `gh-pages` are unchanged: cPanel is deployed from the build, so neither is needed for it |
 
 ### Deploy record
 
@@ -36,6 +37,7 @@ A **temporary staging** address on the owner's cPanel account, in its own folder
 |---|---|---|
 | 2026-12-04 | First deploy: 3 parts, 234 files, `.htaccess` merged with the cPanel block | `verify_deploy.php` 234/234; live checks in `docs/TESTING_REPORT.md` |
 | 2026-12-04 | Accessibility update: `breez-update.zip`, 14 files | `verify_deploy.php` 234/234; live axe 0 violations (`docs/TESTING_REPORT.md`) |
+| 2026-12-04 | **Live build**, commit `47c7528`: own canonical address, design lab removed (`lab/` deleted on the server), Content Security Policy, `.htaccess` replaced (cPanel block kept). Backup first: `site-20261204-v2-before-live.zip` | `verify_deploy.php` 233/233; live journeys, CSP, axe and links (`docs/TESTING_REPORT.md`) |
 
 ### Deploying
 
@@ -44,7 +46,7 @@ A **temporary staging** address on the owner's cPanel account, in its own folder
 3. `python tools/package_cpanel.py`. It writes `build/breez-part1..N.zip` (each under 10 MB), `MANIFEST.sha256` and `PARTS.sha256`, and stops if any file is missing, duplicated or altered.
 4. **Back up first**: in cPanel File Manager, compress the document root to `~/breez-backups/site-YYYYMMDD-HHMM.zip` (outside the web root).
 5. Upload the parts to the document root (File Manager → Upload) and extract them in order 1, 2, 3. Parts never share a file, so order does not change the result. Delete the zips afterwards.
-6. `.htaccess`: the server's file contains a block cPanel manages (`# BEGIN cPanel-generated php ini directives` … `# END …`). Keep that block and replace everything else with `build/cpanel/.htaccess`.
+6. `.htaccess`: (cPanel's editor saves it with CRLF line endings; that is harmless) the server's file contains a block cPanel manages (`# BEGIN cPanel-generated php ini directives` … `# END …`). Keep that block and replace everything else with `build/cpanel/.htaccess`.
 7. Upload `tools/verify_deploy.php` to the document root, open `https://breez.germaineinstitute.ac.ke/verify_deploy.php`, confirm `"ok": true` with every file matching, then **delete it**.
 8. Check every page over HTTPS on desktop and phone (see `docs/TESTING_REPORT.md`).
 

@@ -1,6 +1,8 @@
 # Project status
 
-Last updated: 2026-12-04. Working branch: `docs/phase1-audit-2026-12-03` (not yet merged to `main`, not pushed; `gh-pages` not updated with it).
+Last updated: 2026-12-04. Working branch: `docs/phase1-audit-2026-12-03`, pushed to GitHub. `main` and `gh-pages` unchanged (not needed for the cPanel site).
+
+**Live website: https://breez.germaineinstitute.ac.ke** (temporary domain, hidden from search until the hotel's permanent domain is confirmed).
 
 Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED · NEEDS OWNER CONFIRMATION
 
@@ -17,18 +19,18 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED · NEEDS OWNER CONF
 | 16 | Accessibility, security, performance | COMPLETED (automated) | axe WCAG 2.2 AA: 0 violations on 12 pages × 2 widths after fixing label-in-name, ARIA and contrast issues. Security headers, endpoint controls: `docs/SECURITY_AND_PRIVACY.md`. A manual screen-reader pass is still recommended before the permanent launch. |
 | 17 | Integration QA | COMPLETED | `docs/TESTING_REPORT.md`. |
 | 18 | cPanel preparation | COMPLETED | Staging subdomain `breez.germaineinstitute.ac.ke` in its own folder; `BREEZ_TARGET=cpanel` build; verified packaging (`tools/package_cpanel.py`). |
-| 19 | cPanel deployment | COMPLETED (staging) | Deployed 2026-12-04, server integrity 234/234; accessibility update deployed as a 14-file update. Backups in `~/breez-backups/`. |
-| 20 | Production verification | COMPLETED (staging) | HTTPS, redirects, headers, 404, blocked config, endpoint responses, live form fallback, layout and links: `docs/TESTING_REPORT.md`. Production (hotel domain) not started: no domain yet. |
-| 21 | Handover | IN PROGRESS | Docs current: README, DEPLOYMENT_GUIDE, SECURITY_AND_PRIVACY, DATABASE_DESIGN, TESTING_REPORT. Waiting on the owner items below. |
+| 19 | cPanel deployment | COMPLETED | Live build (commit `47c7528`) deployed 2026-12-04; server files verified 233/233 against the build. Backups in `~/breez-backups/`. |
+| 20 | Production verification | COMPLETED (temporary domain) | HTTPS, redirects, headers, 404, blocked config, endpoint responses, live form fallback, layout and links: `docs/TESTING_REPORT.md`. Production (hotel domain) not started: no domain yet. |
+| 21 | Handover | IN PROGRESS | Docs current: DEPLOYMENT_GUIDE, SECURITY_AND_PRIVACY, DATABASE_DESIGN, TESTING_REPORT. Waiting on the owner items below. |
 | — | Staff tools (enquiry inbox, reservations, admin) | NOT STARTED, needs owner | Needs a MySQL database and user created by the owner (`docs/DATABASE_DESIGN.md`). Not needed for the public site. |
 | — | Hotel's own domain | NEEDS OWNER CONFIRMATION | Staging stays on the Institute's subdomain, hidden from search, until the hotel's domain is confirmed. |
 
 ## Waiting on the owner
 
-1. Confirm that `thebreezhotel@gmail.com` is the inbox for website enquiries and allow one TEST message; then set `'enabled' => true` in `api/config.php` on the server.
+1. Confirm that `thebreezhotel@gmail.com` is the inbox for website enquiries and allow one TEST message; then set `'enabled' => true` in `api/config.php` on the server. (2026-12-04: owner chose to keep sending off for now.)
 2. The hotel's permanent domain.
 3. Hotel facts in `docs/HOTEL_INFORMATION_TO_CONFIRM.md`.
-4. Whether to push this branch, merge it to `main` and update `gh-pages`.
+4. Whether to merge the branch into `main` and refresh the GitHub Pages copy (not needed for the live site).
 5. Optional: Directory Privacy password on the staging folder if it must be private (noindex hides it from search but does not lock it).
 6. Only for the staff tools: create the database and user in `docs/DATABASE_DESIGN.md`.
 

@@ -52,6 +52,26 @@ All form tests used fictional details. No email was sent to the hotel's inbox: s
 | Live links and console | 192 internal links ok; no errors |
 | Endpoint | still 503 `not_configured` (server configuration kept) |
 
+### Third deploy: live build (commit `47c7528`)
+
+Changes: the site's own address in canonical/Open Graph/sitemap, design lab removed, Content Security Policy, `.htaccess` comment. Sending stays off (owner decision).
+
+| Check | Local (CSP added by the test) | Live |
+|---|---|---|
+| Customer journeys at desktop 1440, tablet 820, phone 390: every page loads, no broken images, menu (phone/tablet) or desktop nav, gallery filter, lightbox open/next/close, room → booking prefilled, empty booking blocked, filled booking hands off to WhatsApp with the details, FAQ opens, map embed present | all pass | all pass (145 checks) |
+| Content Security Policy violations, every page, three widths | none | none (real header) |
+| Accessibility (axe, WCAG 2.2 AA rules) | 0 violations | 0 violations |
+| Links and console | 192 ok | 192 ok |
+| Responsive, 12 pages × 8 widths | 96/96 | same files (hash-verified) |
+| Server integrity | n/a | `verify_deploy.php` 233/233; removed afterwards |
+| `lab/`, `MANIFEST.sha256`, `api/config.php` | n/a | 404, 403, 403 |
+| Headers | n/a | CSP, HSTS, nosniff, frame, referrer, permissions, `X-Robots-Tag` present; HTTP → HTTPS 301 |
+| Endpoint | n/a | GET 405; POST 503 `not_configured` (sending off) |
+
+Known message, not a fault: in headless Chromium only, after some scripted sequences, entering the booking page logs "Transition was aborted because of invalid state" (the browser skipped the page-entry animation). The same steps in a normal Chrome window log nothing, and no function is affected.
+
+Not exercised live: the endpoint's server-side checks (honeypot, timing, field validation, rate limit) run only while sending is on. They will be exercised with the owner's TEST message.
+
 ## Failures found and fixed
 
 | Found by | Problem | Fix |
@@ -62,6 +82,9 @@ All form tests used fictional details. No email was sent to the hotel's inbox: s
 | Layout check | Rooms tabs and slide dots under 24 px (WCAG 2.5.8) | Enlarged |
 | axe | Logo, footer logo and two menu tiles: visible text not part of the accessible name (2.5.3 Label in Name) | Names now contain the visible text ("The Breez Hotel · Busia, home"); a space separates the menu tile caption words |
 | axe | Meetings slogan used `aria-label` on a paragraph | Removed; the words are read as written |
+| Journey test | Design lab page published with the site | Left out of the cPanel build and deleted on the server |
+| Review | Canonical and share links pointed at the GitHub Pages copy | cPanel build uses its own address |
+| Review | No Content Security Policy | Added and tested |
 | axe | Contrast: gold "Book" buttons on Rooms/Pools 2.6:1, light labels on teal 4.49:1, the header Book button on the Book page 2:1 | Dark text on the gold buttons (6.2:1, cream on hover), light label colour `#E8D8C3` (4.9:1), Book button keeps dark text when it is the current page (4.95:1) |
 
 ## Not covered by automated tests
