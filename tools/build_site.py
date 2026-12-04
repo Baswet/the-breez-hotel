@@ -362,11 +362,17 @@ def meetings_motion(doc):
     rest = _re.sub(r'<figure class="([^"]*)"[^>]*>', pan, rest)
     return doc[:a] + m[:h] + rest + doc[b:]
 
+PRIVACY = 'Your details are used only to answer this request.'
+
+# Hidden from people and assistive technology; bots that fill every field are turned away by the endpoint.
+HONEYPOT = '<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>'
+
 def page(slug, title, desc, body, og_img='images/og-image.jpg'):
     url = BASE_URL + ('' if slug == 'index' else f'{slug}.html')
     full = title if slug == 'index' else f'{title} · The Breez Hotel, Busia'
     BASE_TAG = f'\n<base href="{SERVE_PATH}">' if slug == '404' else ''
-    if TARGET == 'cpanel': BASE_TAG += '\n<meta name="robots" content="noindex, nofollow">'
+    if TARGET == 'cpanel':   # staging: not indexed; the email option posts to the PHP endpoint (src/api/enquiry.php)
+        BASE_TAG += f'\n<meta name="robots" content="noindex, nofollow">\n<meta name="breez-api" content="{SERVE_PATH}api/enquiry.php">'
     ld = jsonld() if slug in ('index', 'contact') else faq_jsonld() if slug == 'faq' else ''
     doc = f'''<!DOCTYPE html>
 <html lang="en-KE">
@@ -404,6 +410,7 @@ def page(slug, title, desc, body, og_img='images/og-image.jpg'):
 </html>
 '''
     if slug == 'meetings': doc = meetings_motion(doc)
+    doc = doc.replace(' novalidate>', ' novalidate>' + HONEYPOT)
     (OUT / href(slug)).write_text(doc, encoding='utf-8')
 
 def head(label, title, extra='', light=False, tag='h2'):
@@ -996,13 +1003,14 @@ def event_form():
     <label class="field full" data-label="Additional requirements">Additional requirements<textarea name="details" placeholder="Timings, food, equipment, accommodation…"></textarea></label>
     <fieldset class="field full" style="border:0;padding:0;margin:0"><legend>Send by</legend><div class="btn-row" style="text-transform:none;letter-spacing:0;font-weight:400"><label><input type="radio" name="channel" value="whatsapp" checked> WhatsApp</label><label><input type="radio" name="channel" value="email"> Email</label></div></fieldset>
     <div class="full"><button class="btn btn--book" type="submit">Send enquiry</button></div>
-    <p class="note full">An enquiry is not a confirmed booking. Reception confirms availability, set-up and price by reply.</p>
+    <p class="note full">An enquiry is not a confirmed booking. Reception confirms availability, set-up and price by reply. {PRIVACY}</p>
   </form>
   {status_box()}
 </div>'''
 
 def status_box():
-    return f'''<div class="form-status" role="status" aria-live="polite"><b>Your request is ready to send</b><p>Reference <strong data-ref></strong>. We opened WhatsApp with your details. Press send there. If it did not open, use one of these:</p><div class="btn-row"><a class="btn btn--wa" data-wa href="{WA}" target="_blank" rel="noopener">{ICON['wa']} Send on WhatsApp</a><a class="btn" data-mail href="mailto:{EMAIL}">{ICON['mail']} Send by email</a></div><p class="small">Nothing is booked yet. Reception confirms availability and rate by reply.</p></div>'''
+    # site.js swaps the heading and message for the channel used: WhatsApp, the email endpoint, or the guest's email app
+    return f'''<div class="form-status" role="status" aria-live="polite"><b data-head>Your request is ready to send</b><p>Reference <strong data-ref></strong>. <span data-body>We opened WhatsApp with your details. Press send there. If it did not open, use one of these:</span></p><div class="btn-row"><a class="btn btn--wa" data-wa href="{WA}" target="_blank" rel="noopener">{ICON['wa']} Send on WhatsApp</a><a class="btn" data-mail href="mailto:{EMAIL}">{ICON['mail']} Send by email</a></div><p class="small">Nothing is booked yet. Reception confirms availability and rate by reply.</p></div>'''
 
 def meetings():
     """Meetings & events: an editorial journey in the manner of Casa Angelina (full-screen opening, vertical
@@ -1277,6 +1285,7 @@ def contact():
         <label class="field full" data-label="Message">Message<textarea name="message" required></textarea></label>
         <fieldset class="field full" style="border:0;padding:0;margin:0"><legend>Send by</legend><div class="btn-row" style="text-transform:none;letter-spacing:0;font-weight:400"><label><input type="radio" name="channel" value="whatsapp" checked> WhatsApp</label><label><input type="radio" name="channel" value="email"> Email</label></div></fieldset>
         <div class="full"><button class="btn btn--solid" type="submit">Send message</button></div>
+        <p class="note full">{PRIVACY}</p>
       </form>
       {status_box()}
     </div>
@@ -1375,7 +1384,7 @@ def book():
       <label class="field full" data-label="Requests">Special requests<textarea name="requests" placeholder="Arrival time, extra bed, airport or bus pick-up…"></textarea></label>
       <fieldset class="field full" style="border:0;padding:0;margin:0"><legend>Send by</legend><div class="btn-row" style="text-transform:none;letter-spacing:0;font-weight:400"><label><input type="radio" name="channel" value="whatsapp" checked> WhatsApp (fastest)</label><label><input type="radio" name="channel" value="email"> Email</label></div></fieldset>
       <div class="full"><button class="btn btn--book btn--framed" type="submit">Send booking request</button></div>
-      <p class="note full">This is a request, not a confirmed booking. Availability is not shown live online. Nothing is charged here. Reception confirms by reply. <a href="faq.html#faq-booking">Booking questions</a></p>
+      <p class="note full">This is a request, not a confirmed booking. Availability is not shown live online. Nothing is charged here. Reception confirms by reply. {PRIVACY} <a href="faq.html#faq-booking">Booking questions</a></p>
     </form>
     {status_box()}
   </div>
@@ -1453,6 +1462,22 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 </IfModule>
 '''
 
+def api_config():
+    """Settings for src/api/enquiry.php. Sending stays off unless BREEZ_MAIL_ENABLED=1, so no build emails the hotel
+    until the owner has confirmed the inbox. Nothing here is secret; the salt only blurs visitor addresses in
+    rate-limit file names and changes with every build."""
+    enabled = os.environ.get('BREEZ_MAIL_ENABLED') == '1'
+    host = BASE_URL.split('/')[2] if TARGET != 'cpanel' else os.environ.get('BREEZ_HOST', 'breez.germaineinstitute.ac.ke')
+    return f'''<?php
+// Generated by tools/build_site.py. To switch sending on or off, rebuild with BREEZ_MAIL_ENABLED=1, or edit 'enabled' here.
+return [
+    'enabled' => {'true' if enabled else 'false'},
+    'to'      => '{EMAIL}',
+    'from'    => 'website@{host}',
+    'salt'    => '{_hl.sha256(os.urandom(16)).hexdigest()[:16]}',
+];
+'''
+
 def main():
     if OUT.exists(): shutil.rmtree(OUT)
     (OUT / 'assets').mkdir(parents=True); (OUT / 'images').mkdir()
@@ -1489,6 +1514,9 @@ def main():
     if TARGET == 'cpanel':
         (OUT / 'robots.txt').write_text('User-agent: *\nDisallow: /\n')
         (OUT / '.htaccess').write_text(HTACCESS, newline='\n')
+        (OUT / 'api').mkdir()
+        for name in ('enquiry.php', '.htaccess'): (OUT / 'api' / name).write_bytes(_lf('src/api/' + name))
+        (OUT / 'api/config.php').write_text(api_config(), newline='\n')
     else:
         (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /lab/\nSitemap: {BASE_URL}sitemap.xml\n')
     urls = ''.join(f'<url><loc>{BASE_URL}{"" if s == "index" else s + ".html"}</loc><lastmod>{TODAY}</lastmod></url>' for s, *_ in pages + [('credits',)])

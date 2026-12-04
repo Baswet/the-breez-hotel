@@ -82,6 +82,9 @@
     };
     form.addEventListener('input', upd); form.addEventListener('change', upd); upd();
 
+    const started = Date.now();
+    const apiMeta = document.querySelector('meta[name="breez-api"]');
+    const api = apiMeta && apiMeta.content;
     const tel = form.querySelector('input[type=tel]');
     if (tel) {
       tel.setAttribute('inputmode', 'tel');
@@ -99,7 +102,7 @@
       const title = { booking: 'Room booking request', event: 'Meeting / event enquiry', contact: 'Website message' }[type] || 'Enquiry';
       const lines = [`${title} — ${r}`, ''];
       form.querySelectorAll('[name]').forEach((f) => {
-        if (!f.name || f.type === 'hidden' || f.name === 'channel' || !fd.get(f.name)) return;
+        if (!f.name || f.type === 'hidden' || f.name === 'channel' || f.name === 'website' || !fd.get(f.name)) return;
         const lab = (f.closest('label') && f.closest('label').dataset.label) || f.name;
         lines.push(`${lab}: ${f.type === 'date' ? nice(fd.get(f.name)) : fd.get(f.name)}`);
       });
@@ -111,13 +114,39 @@
       const wa = `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
       const mail = `mailto:${EMAIL}?subject=${encodeURIComponent(title + ' ' + r)}&body=${encodeURIComponent(text)}`;
       const box = form.parentElement.querySelector('.form-status');
-      if (box) {
+      const show = (head, body) => {
+        if (!box) return;
         box.querySelector('[data-ref]').textContent = r;
         box.querySelector('[data-wa]').href = wa;
         box.querySelector('[data-mail]').href = mail;
+        box.querySelector('[data-head]').textContent = head;
+        box.querySelector('[data-body]').textContent = body;
         box.classList.add('show'); box.setAttribute('tabindex', '-1'); box.focus();
+      };
+      const openMailApp = () => {
+        show('Your email is ready to send', 'We opened your email app with your details. Press send there. If it did not open, use one of these:');
+        location.href = mail;
+      };
+      if (channel === 'email' && api) {
+        // cPanel site: the hotel's inbox receives it directly (src/api/enquiry.php)
+        const btn = form.querySelector('[type=submit]'); const label = btn.textContent;
+        btn.disabled = true; btn.textContent = 'Sending…';
+        const post = new FormData(form); post.append('type', type); post.append('ref', r); post.append('t', String(started));
+        fetch(api, { method: 'POST', body: post, credentials: 'same-origin' })
+          .then((res) => res.json().catch(() => ({})).then((j) => ({ res, j })))
+          .then(({ res, j }) => {
+            if (res.ok && j.ok) show('Your request has reached reception', 'It was emailed to the hotel. Reception will reply by phone, WhatsApp or email. To reach them sooner:');
+            else if (j.error === 'not_configured') openMailApp();
+            else if (j.error === 'rate') show('Please wait a few minutes', 'Several requests were sent from this connection. Try again shortly, or send it now on WhatsApp or by email:');
+            else show('We could not send it from this page', 'Please send it on WhatsApp or by email instead:');
+          })
+          .catch(() => show('We could not send it from this page', 'Please send it on WhatsApp or by email instead:'))
+          .finally(() => { btn.disabled = false; btn.textContent = label; });
+        return;
       }
-      window.open(channel === 'email' ? mail : wa, channel === 'email' ? '_self' : '_blank', 'noopener');
+      if (channel === 'email') { openMailApp(); return; }
+      show('Your request is ready to send', 'We opened WhatsApp with your details. Press send there. If it did not open, use one of these:');
+      window.open(wa, '_blank', 'noopener');
     });
   });
 

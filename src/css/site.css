@@ -498,3 +498,5 @@ main a[href^="tel:"]:not(.btn):hover,main a[href^="mailto:"]:not(.btn):hover{tex
   .faq-nav ul{display:flex;flex-wrap:wrap;gap:4px 18px}
   .faq-ask{order:2}
 }
+/* spam trap on every form: off-screen, never focused, hidden from assistive technology */
+.hp{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
