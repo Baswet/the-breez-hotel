@@ -6,16 +6,21 @@ Facts used on the pages are limited to what the hotel's own channels confirm
 (see docs/final-design-recommendation.md). Room categories and features are shown
 "as listed on Booking.com"; rates, capacities, menus and hours are "on request".
 
-Run:  python3 tools/build_site.py
+Run:  python3 tools/build_site.py                        # GitHub Pages build into ./site
+      BREEZ_TARGET=cpanel python3 tools/build_site.py   # cPanel build into ./build/cpanel
 """
 import brand_marks as BM
-import html, json, shutil, datetime
+import html, json, os, shutil, datetime
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / 'site'
-BASE_URL = 'https://baswet.github.io/the-breez-hotel/'
+BASE_URL = 'https://baswet.github.io/the-breez-hotel/'   # canonical home of the site (GitHub Pages until the hotel's own domain exists)
+# BREEZ_TARGET=cpanel builds the same site into build/cpanel/ for the cPanel staging subdomain: served from the domain
+# root, with .htaccess, and kept out of search results so it never competes with the canonical address above.
+TARGET = os.environ.get('BREEZ_TARGET', 'pages')
+OUT = ROOT / ('build/cpanel' if TARGET == 'cpanel' else 'site')
+SERVE_PATH = '/' if TARGET == 'cpanel' else '/the-breez-hotel/'
 TODAY = datetime.date.today().isoformat()
 
 PHONE_DISPLAY = '0707 461 665'
@@ -256,7 +261,8 @@ ICON = {
 import hashlib as _hl
 _SRC = {'site.css': 'src/css/site.css', 'heroes.css': 'src/css/heroes.css', 'motion.css': 'src/css/motion.css', 'site.js': 'src/js/site.js', 'effects.js': 'src/js/effects.js'}
 # cache-busting: version each asset by its content, so every deploy that changes a file changes its URL
-ASSET_V = {k: _hl.sha1((ROOT / v).read_bytes()).hexdigest()[:10] for k, v in _SRC.items()}
+def _lf(p): return (ROOT / p).read_bytes().replace(b'\r\n', b'\n')   # identical output whether checked out with LF or CRLF
+ASSET_V = {k: _hl.sha1(_lf(v)).hexdigest()[:10] for k, v in _SRC.items()}
 
 NAV = [('rooms', 'Rooms'), ('pools', 'Pools'), ('dining', 'Dining'), ('meetings', 'Meetings & Events'),
        ('gallery', 'Gallery'), ('about', 'About'), ('contact', 'Contact')]
@@ -271,7 +277,7 @@ def header(slug):
     MARK = MARK_HTML
     left = ''.join(f'<a href="{href(s)}"{cur(slug, s)}>{t}</a>' for s, t in NAV[:4])
     right = ''.join(f'<a href="{href(s)}"{cur(slug, s)}>{t}</a>' for s, t in NAV[4:])
-    ov = ''.join(f'<li><a href="{href(s)}"{cur(slug, s)}>{t}</a></li>' for s, t in [('index', 'Home')] + NAV + [('book', 'Book a stay')])
+    ov = ''.join(f'<li><a href="{href(s)}"{cur(slug, s)}>{t}</a></li>' for s, t in [('index', 'Home')] + NAV + [('faq', 'Questions'), ('book', 'Book a stay')])
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="hdr{' hdr--over' if slug in ('index', 'meetings', 'rooms') else ''}">
   <div class="hdr-in">
@@ -293,7 +299,7 @@ MARK_HTML = ('<a class="mark" href="index.html" aria-label="The Breez Hotel, hom
 
 def footer():
     g1 = [('index', 'Home'), ('about', 'About'), ('rooms', 'Rooms'), ('pools', 'Pools'), ('dining', 'Dining')]
-    g2 = [('meetings', 'Meetings &amp; Events'), ('gallery', 'Gallery'), ('contact', 'Contact'), ('book', 'Book a stay')]
+    g2 = [('meetings', 'Meetings &amp; Events'), ('gallery', 'Gallery'), ('contact', 'Contact'), ('faq', 'Questions'), ('book', 'Book a stay')]
     ul = lambda g: ''.join(f'<li><a href="{href(s)}">{t}</a></li>' for s, t in g)
     return f'''<footer class="ftr">
   <svg class="ftr-edge" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V78L330 104L640 40L800 82L1010 58L1440 96V120Z"/></svg>
@@ -359,8 +365,9 @@ def meetings_motion(doc):
 def page(slug, title, desc, body, og_img='images/og-image.jpg'):
     url = BASE_URL + ('' if slug == 'index' else f'{slug}.html')
     full = title if slug == 'index' else f'{title} · The Breez Hotel, Busia'
-    BASE_TAG = '\n<base href="/the-breez-hotel/">' if slug == '404' else ''
-    ld = jsonld() if slug in ('index', 'contact') else ''
+    BASE_TAG = f'\n<base href="{SERVE_PATH}">' if slug == '404' else ''
+    if TARGET == 'cpanel': BASE_TAG += '\n<meta name="robots" content="noindex, nofollow">'
+    ld = jsonld() if slug in ('index', 'contact') else faq_jsonld() if slug == 'faq' else ''
     doc = f'''<!DOCTYPE html>
 <html lang="en-KE">
 <head>
@@ -1255,7 +1262,7 @@ def contact():
     <div class="dirs rv">
       <div><h3>By road</h3><p>The hotel is on the Kisumu–Busia Road in Busia town. Look for the stone sign and gate.</p></div>
       <div><h3>Arriving</h3><p>Drive through the gate to secure parking. Reception is in the main building.</p></div>
-      <div><h3>Need help?</h3><p>Send your location on WhatsApp and reception will guide you in.</p></div>
+      <div><h3>Need help?</h3><p>Send your location on WhatsApp and reception will guide you in. Common questions are answered on the <a href="faq.html">Questions</a> page.</p></div>
     </div>
   </div>
 </section>
@@ -1276,8 +1283,81 @@ def contact():
   </div>
 </section>'''
 
+# Answers use only facts the site already states; anything the hotel has not confirmed (times, prices, policies)
+# is answered by pointing to reception rather than guessed. See docs/HOTEL_INFORMATION_TO_CONFIRM.md.
+FAQ = [
+    ('booking', 'Booking', [
+        ('How do I book a room?',
+         'Send your dates on the <a href="book.html">Book a stay</a> page, WhatsApp <a href="{WA}" target="_blank" rel="noopener">{PHONE}</a> or call reception. Reception replies with availability and the rate for your dates.'),
+        ('Is my booking confirmed when I send the form?',
+         'No. The form sends a request to reception. Your room is booked only when reception confirms it by reply.'),
+        ('What are your room rates?',
+         'Rates depend on the room and your dates. Reception gives the current rate when they reply to your request.'),
+        ('How do I pay, and can I cancel?',
+         'Nothing is charged on this website. Reception explains payment and cancellation terms when they confirm your stay.'),
+        ('What are the check-in and check-out times?',
+         'Please ask reception when you book. They will confirm the times for your stay.'),
+    ]),
+    ('rooms', 'Rooms', [
+        ('What rooms do you have?',
+         'Four categories: Standard Single, Double, Deluxe and King. Compare them on the <a href="rooms.html">Rooms</a> page.'),
+        ('Is breakfast included?',
+         'Breakfast is listed as included with our rooms. Reception confirms what your rate includes when they reply.'),
+        ('Is there Wi-Fi?', 'Yes. Free Wi-Fi is available throughout the building.'),
+        ('Is there parking?', 'Yes. Secure parking is on site, inside the gate.'),
+    ]),
+    ('pools', 'Pools &amp; families', [
+        ('Is there a pool for children?',
+         'Yes. A kids&rsquo; pool sits beside the main pool. Children should be supervised by an adult.'),
+        ('Can I visit the pool without staying?',
+         'Ask reception about day visits, pool hours and any charges. See the <a href="pools.html">Pools</a> page.'),
+    ]),
+    ('dining', 'Dining', [
+        ('Is there a restaurant?',
+         'Yes. There is a restaurant, a bar and poolside service. Menus and opening hours come from the kitchen: ask reception or send a WhatsApp.'),
+        ('Can you cater for a group or an event?',
+         'Yes. Catering for meetings and celebrations is arranged with the team. <a href="meetings.html#enquire">Send an event enquiry</a>.'),
+    ]),
+    ('events', 'Meetings &amp; events', [
+        ('Can I hold a meeting or conference?',
+         'Yes. Meeting halls have a projector and screen and Wi-Fi. Send your date and expected numbers through the <a href="meetings.html#enquire">event enquiry</a> and reception replies with a quotation.'),
+        ('Do you host weddings and celebrations?',
+         'Yes. The lawns, gazebos and marquees host weddings, ruracio, birthdays and garden parties. Set-up and catering are arranged with the team.'),
+    ]),
+    ('location', 'Finding us', [
+        ('Where is the hotel?',
+         'On the Kisumu&ndash;Busia Road in Busia town, near the Uganda border. <a href="{MAP}" target="_blank" rel="noopener">Open directions in Google Maps</a>.'),
+        ('How do I contact reception?',
+         'Call or WhatsApp <a href="{TEL}">{PHONE}</a>, or email <a href="mailto:{EMAIL}">{EMAIL}</a>.'),
+    ]),
+]
+
+def _faq_fill(s):
+    return s.replace('{WA}', WA).replace('{TEL}', TEL).replace('{PHONE}', PHONE_DISPLAY).replace('{EMAIL}', EMAIL).replace('{MAP}', MAP_LINK)
+
+def faq_jsonld():
+    strip = lambda s: _re.sub(r'<[^>]+>', '', html.unescape(_faq_fill(s)))
+    d = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": strip(a)}} for _, _, qs in FAQ for q, a in qs]}
+    return f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False)}</script>'
+
+def faq():
+    index = ''.join(f'<li><a href="#faq-{k}">{t}</a></li>' for k, t, _ in FAQ)
+    groups = ''.join(
+        f'<section class="faq-g" id="faq-{k}" aria-labelledby="faq-{k}-h"><h2 class="faq-gh" id="faq-{k}-h">{t}</h2>'
+        + ''.join(f'<details class="faq-q"><summary>{q}</summary><p>{_faq_fill(a)}</p></details>' for q, a in qs)
+        + '</section>' for k, t, qs in FAQ)
+    return f'''<section class="page-hero faq-hero"><div class="wrap">{crumb('Questions')}<span class="label">Before you arrive</span><h1 class="h-xl">Questions, <em>answered.</em></h1><p class="lead">The things guests ask most. For anything else, reception is a WhatsApp away.</p></div></section>
+<section class="sec faq" style="padding-top:0">
+  <div class="wrap faq-grid">
+    <nav class="faq-nav" aria-label="Question topics"><ul>{index}</ul>
+      <div class="faq-ask"><p>Still wondering?</p><a class="btn btn--wa" href="{WA}" target="_blank" rel="noopener">{ICON['wa']} Ask on WhatsApp</a><a class="btn" href="{TEL}">{ICON['phone']} Call reception</a></div></nav>
+    <div class="faq-list">{groups}</div>
+  </div>
+</section>'''
+
 def book():
-    opts = ''.join(f'<option>{v["Room"]}</option>' for v in ROOMS.values())
+    opts =''.join(f'<option>{v["Room"]}</option>' for v in ROOMS.values())
     return f'''<section class="bk">
   <div class="bk-side">{ph('pool-terrace-kids-pool', '', '(max-width:1100px) 100vw, 45vw', eager=True)}<span class="hx-v" aria-hidden="true">Request · not a confirmed booking</span><div><span class="hx-k hx-k--light">08 · Book a stay</span><h1>Request your dates</h1><p>Send your request straight to reception. They reply with availability and the rate for your room.</p></div></div>
   <div class="bk-form">
@@ -1295,7 +1375,7 @@ def book():
       <label class="field full" data-label="Requests">Special requests<textarea name="requests" placeholder="Arrival time, extra bed, airport or bus pick-up…"></textarea></label>
       <fieldset class="field full" style="border:0;padding:0;margin:0"><legend>Send by</legend><div class="btn-row" style="text-transform:none;letter-spacing:0;font-weight:400"><label><input type="radio" name="channel" value="whatsapp" checked> WhatsApp (fastest)</label><label><input type="radio" name="channel" value="email"> Email</label></div></fieldset>
       <div class="full"><button class="btn btn--book btn--framed" type="submit">Send booking request</button></div>
-      <p class="note full">This is a request, not a confirmed booking. Availability is not shown live online. Nothing is charged here. Reception confirms by reply.</p>
+      <p class="note full">This is a request, not a confirmed booking. Availability is not shown live online. Nothing is charged here. Reception confirms by reply. <a href="faq.html#faq-booking">Booking questions</a></p>
     </form>
     {status_box()}
   </div>
@@ -1335,16 +1415,50 @@ def og_image():
 
 FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#20392B"/><rect x="5" y="5" width="54" height="54" rx="8" fill="none" stroke="#B7772A" stroke-width="2"/><text x="32" y="45" text-anchor="middle" font-family="Georgia,serif" font-size="38" fill="#F6F1E7">B</text></svg>'
 
+HTACCESS = r'''# The Breez Hotel - cPanel (Apache/LiteSpeed). Generated by tools/build_site.py; edit there, not here.
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+  # staging subdomain: keep out of search results (the canonical site is on GitHub Pages)
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType text/html "access plus 0 seconds"
+  # CSS and JS URLs carry a content hash (?v=...), so they can be cached for a year
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript image/svg+xml application/xml text/xml text/plain
+</IfModule>
+'''
+
 def main():
     if OUT.exists(): shutil.rmtree(OUT)
     (OUT / 'assets').mkdir(parents=True); (OUT / 'images').mkdir()
     scan()
-    shutil.copy(ROOT / 'src/css/site.css', OUT / 'assets/site.css')
-    shutil.copy(ROOT / 'src/js/site.js', OUT / 'assets/site.js')
-    shutil.copy(ROOT / 'src/css/heroes.css', OUT / 'assets/heroes.css')
-    shutil.copy(ROOT / 'src/css/motion.css', OUT / 'assets/motion.css')
-    shutil.copy(ROOT / 'src/js/effects.js', OUT / 'assets/effects.js')
-    (OUT / 'lab').mkdir(exist_ok=True); shutil.copy(ROOT / 'src/lab.html', OUT / 'lab/index.html')
+    for name, src in _SRC.items(): (OUT / 'assets' / name).write_bytes(_lf(src))
+    (OUT / 'lab').mkdir(exist_ok=True); (OUT / 'lab/index.html').write_bytes(_lf('src/lab.html'))
     pages = [
         ('index', 'The Breez Hotel · Pools, gardens and rooms in Busia, Kenya', 'A garden hotel on the Kisumu–Busia Road in Busia, Kenya, with rooms, two pools, a restaurant and bar, meeting halls and lawns for weddings and events.', home),
         ('about', 'About the hotel', 'The Breez Hotel: a garden hotel on the Kisumu–Busia Road in Busia town, with guest rooms, two pools, a restaurant and pool bar, meeting and banquet halls, and lawns for events.', about),
@@ -1354,6 +1468,7 @@ def main():
         ('meetings', 'Meetings & events', 'Meeting halls with projector and Wi-Fi, and lawns and marquees for weddings, ruracio and garden parties at The Breez Hotel, Busia.', meetings),
         ('gallery', 'Gallery', 'Photographs of The Breez Hotel in Busia: the building, gardens, pools, rooms, food, halls and events.', gallery),
         ('contact', 'Contact & directions', 'Call or WhatsApp The Breez Hotel on 0707 461 665, email thebreezhotel@gmail.com, or find us on the Kisumu–Busia Road, Busia.', contact),
+        ('faq', 'Questions', 'Answers to common questions about booking, rooms, breakfast, Wi-Fi, parking, the pools, dining, events and finding The Breez Hotel in Busia.', faq),
         ('book', 'Book a stay', 'Request a room at The Breez Hotel, Busia. Choose dates, guests and room, then send your request to reception by WhatsApp or email.', book),
     ]
     for slug, t, d, fn in pages: page(slug, t, d, fn())
@@ -1371,7 +1486,11 @@ def main():
     og_image()
     (OUT / 'favicon.svg').write_text(FAVICON)
     (OUT / '.nojekyll').write_text('')
-    (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /lab/\nSitemap: {BASE_URL}sitemap.xml\n')
+    if TARGET == 'cpanel':
+        (OUT / 'robots.txt').write_text('User-agent: *\nDisallow: /\n')
+        (OUT / '.htaccess').write_text(HTACCESS, newline='\n')
+    else:
+        (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /lab/\nSitemap: {BASE_URL}sitemap.xml\n')
     urls = ''.join(f'<url><loc>{BASE_URL}{"" if s == "index" else s + ".html"}</loc><lastmod>{TODAY}</lastmod></url>' for s, *_ in pages + [('credits',)])
     (OUT / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     hotel = sum(1 for k in USED if not IMAGES[k]['stock']); stock = sum(1 for k in USED if IMAGES[k]['stock'])
