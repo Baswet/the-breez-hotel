@@ -38,7 +38,7 @@ ADDRESS = 'Kisumu–Busia Road, Busia, Kenya'
 GEO = (0.4564723, 34.1215845)
 MAP_EMBED = 'https://maps.google.com/maps?q=0.4564723,34.1215845&z=16&output=embed'
 MAP_PLACE = 'https://www.google.com/maps/place/The+Breez+Hotel+,+Busia/@0.4564723,34.1215845,17z'
-MAP_LINK = 'https://www.google.com/maps/search/?api=1&query=The+Breez+Hotel+Busia+Kenya'
+MAP_LINK = 'https://www.google.com/maps/dir/?api=1&destination=0.4564723,34.1215845'   # opens turn-by-turn directions to the gate, in the Maps app on phones
 
 # Photos not published: identifiable guests without recorded consent, and seasonal decor.
 EXCLUDE = {'guests-lunch-garden-terrace', 'wedding-party-courtyard', 'wedding-marquee-guests',

@@ -82,8 +82,18 @@
     };
     form.addEventListener('input', upd); form.addEventListener('change', upd); upd();
 
+    const tel = form.querySelector('input[type=tel]');
+    if (tel) {
+      tel.setAttribute('inputmode', 'tel');
+      tel.addEventListener('input', () => tel.setCustomValidity(''));
+    }
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
+      if (tel && tel.value.trim()) {
+        const digits = tel.value.replace(/\D/g, '');
+        const ok = /^[+\d\s()\-]+$/.test(tel.value.trim()) && digits.length >= 9 && digits.length <= 15;
+        tel.setCustomValidity(ok ? '' : 'Please enter a phone number reception can call or WhatsApp, for example 0712 345 678.');
+      }
       if (!form.reportValidity()) return;
       const fd = new FormData(form); const r = ref();
       const title = { booking: 'Room booking request', event: 'Meeting / event enquiry', contact: 'Website message' }[type] || 'Enquiry';
@@ -94,7 +104,8 @@
         lines.push(`${lab}: ${f.type === 'date' ? nice(fd.get(f.name)) : fd.get(f.name)}`);
       });
       if (inEl && outEl && inEl.value && outEl.value) lines.push(`Nights: ${Math.round((new Date(outEl.value) - new Date(inEl.value)) / 864e5)}`);
-      lines.push('', 'Sent from The Breez Hotel website. Please confirm availability and rate.');
+      const ask = { booking: 'Please confirm availability and rate.', event: 'Please reply with availability and a quotation.' }[type] || 'Please reply when you can.';
+      lines.push('', `Sent from The Breez Hotel website. ${ask}`);
       const text = lines.join('\n');
       const channel = (fd.get('channel') || 'whatsapp');
       const wa = `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
