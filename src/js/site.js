@@ -1,6 +1,11 @@
 /* The Breez Hotel — site behaviour. No dependencies. */
 (() => {
   document.documentElement.classList.add('js');
+  // page-to-page transitions (motion.css) are skipped by the browser when a visitor navigates again mid-way;
+  // that is expected, so their promises must not surface as errors
+  const quiet = (e) => { const vt = e.viewTransition; if (vt) [vt.ready, vt.finished, vt.updateCallbackDone].forEach((p) => p && p.catch(() => {})); };
+  addEventListener('pageswap', quiet); addEventListener('pagereveal', quiet);
+  quiet({ viewTransition: document.activeViewTransition });   // this script is deferred: the entry transition may already be running
   const WA = '254707461665';
   const EMAIL = 'thebreezhotel@gmail.com';
 
