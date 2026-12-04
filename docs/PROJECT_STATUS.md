@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-04. Working branch: `docs/phase1-audit-2026-12-03` (not yet merged to `main`, not pushed).
+Last updated: 2026-12-04. Working branch: `docs/phase1-audit-2026-12-03` (not yet merged to `main`, not pushed; `gh-pages` not updated with it).
 
 Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED · NEEDS OWNER CONFIRMATION
 
@@ -8,23 +8,33 @@ Statuses: NOT STARTED · IN PROGRESS · COMPLETED · BLOCKED · NEEDS OWNER CONF
 |---|---|---|---|
 | 1 | Project inspection | COMPLETED | `docs/PROJECT_AUDIT.md`. Live site, branches, build and deploy path verified. |
 | 2 | Research | COMPLETED (existing) | Substantial research already in `research/` and `docs/RESEARCH_NOTES.md`; not duplicated. |
-| 3 | Business facts | NEEDS OWNER CONFIRMATION | Confirmed vs. unconfirmed facts in `docs/HOTEL_INFORMATION_TO_CONFIRM.md` (rates, check-in/out, pool hours and charges, payment and cancellation terms). |
+| 3 | Business facts | NEEDS OWNER CONFIRMATION | Confirmed vs. unconfirmed facts in `docs/HOTEL_INFORMATION_TO_CONFIRM.md` (rates, check-in/out, pool hours and charges, payment and cancellation terms). The site says "ask reception" wherever a fact is unconfirmed. |
 | 4 | Information architecture | COMPLETED | 10 public pages plus Questions (FAQ), linked from menu, footer, Contact and Book. |
 | 5–12 | Design and page completion | COMPLETED | Existing `heroes-v2` design kept. Added the Questions page; no other page needed rebuilding. |
-| 13 | Enquiry journeys | COMPLETED (frontend) | Booking, event and contact forms tested end to end with fictional data. Phone validation and message wording fixed. Enquiries go to WhatsApp or email; nothing is stored on a server yet. |
-| 14 | Mobile and responsive | COMPLETED | `tools/check_pages.py`: all pages at 1920–360 px, no horizontal overflow. |
-| 15 | SEO | COMPLETED | Titles, descriptions, canonical, Open Graph, sitemap, robots, Hotel and FAQPage structured data. |
-| 16 | Accessibility, security, performance | IN PROGRESS | Tap targets fixed on Rooms; skip link, labels, reduced motion present. Full WCAG 2.2 AA audit still to do. |
-| 17 | Integration QA | COMPLETED (frontend) | See above. |
-| 18 | cPanel preparation | COMPLETED | Staging subdomain `breez.germaineinstitute.ac.ke` created in its own folder; `BREEZ_TARGET=cpanel` build. |
-| 19 | cPanel deployment | IN PROGRESS | |
-| 20 | Production verification | NOT STARTED | |
-| 21 | Handover | NOT STARTED | |
-| — | Backend (enquiry storage, admin) | BLOCKED | PHP + MySQL chosen. Needs a MySQL database and user created by the owner in cPanel (credentials are not entered by Claude). |
-| — | Hotel's own domain | NEEDS OWNER CONFIRMATION | Staging runs under the Institute's domain, hidden from search, until the hotel's domain exists. |
+| 13 | Enquiry journeys | COMPLETED | Booking, event and contact forms tested with fictional data. WhatsApp and the guest's mail app work now. Server email delivery (`src/api/enquiry.php`, no database) is built and deployed but **switched off** until the owner confirms the inbox. |
+| 14 | Mobile and responsive | COMPLETED | 96/96 page-width checks, locally and on staging. |
+| 15 | SEO | COMPLETED | Titles, descriptions, canonical, Open Graph, sitemap, robots, Hotel and FAQPage structured data. Staging is noindex. |
+| 16 | Accessibility, security, performance | COMPLETED (automated) | axe WCAG 2.2 AA: 0 violations on 12 pages × 2 widths after fixing label-in-name, ARIA and contrast issues. Security headers, endpoint controls: `docs/SECURITY_AND_PRIVACY.md`. A manual screen-reader pass is still recommended before the permanent launch. |
+| 17 | Integration QA | COMPLETED | `docs/TESTING_REPORT.md`. |
+| 18 | cPanel preparation | COMPLETED | Staging subdomain `breez.germaineinstitute.ac.ke` in its own folder; `BREEZ_TARGET=cpanel` build; verified packaging (`tools/package_cpanel.py`). |
+| 19 | cPanel deployment | COMPLETED (staging) | Deployed 2026-12-04, server integrity 234/234; accessibility update deployed as a 14-file update. Backups in `~/breez-backups/`. |
+| 20 | Production verification | COMPLETED (staging) | HTTPS, redirects, headers, 404, blocked config, endpoint responses, live form fallback, layout and links: `docs/TESTING_REPORT.md`. Production (hotel domain) not started: no domain yet. |
+| 21 | Handover | IN PROGRESS | Docs current: README, DEPLOYMENT_GUIDE, SECURITY_AND_PRIVACY, DATABASE_DESIGN, TESTING_REPORT. Waiting on the owner items below. |
+| — | Staff tools (enquiry inbox, reservations, admin) | NOT STARTED, needs owner | Needs a MySQL database and user created by the owner (`docs/DATABASE_DESIGN.md`). Not needed for the public site. |
+| — | Hotel's own domain | NEEDS OWNER CONFIRMATION | Staging stays on the Institute's subdomain, hidden from search, until the hotel's domain is confirmed. |
+
+## Waiting on the owner
+
+1. Confirm that `thebreezhotel@gmail.com` is the inbox for website enquiries and allow one TEST message; then set `'enabled' => true` in `api/config.php` on the server.
+2. The hotel's permanent domain.
+3. Hotel facts in `docs/HOTEL_INFORMATION_TO_CONFIRM.md`.
+4. Whether to push this branch, merge it to `main` and update `gh-pages`.
+5. Optional: Directory Privacy password on the staging folder if it must be private (noindex hides it from search but does not lock it).
+6. Only for the staff tools: create the database and user in `docs/DATABASE_DESIGN.md`.
 
 ## How to resume
 
 1. Source photos are not in Git: copy them into `assets/images/breez/` before building.
-2. Build: `python tools/build_site.py` (GitHub Pages) and `BREEZ_TARGET=cpanel python tools/build_site.py` (cPanel, output in `build/cpanel/`).
-3. QA: serve `build/cpanel` on port 8765, then `python tools/check_pages.py *.html` from that folder (Playwright in `.venv`).
+2. Build with the system Python (it has numpy and Pillow): `python tools/build_site.py` (GitHub Pages) and `BREEZ_TARGET=cpanel python tools/build_site.py` (cPanel, output in `build/cpanel/`).
+3. QA: serve `build/cpanel` on port 8765, then `python tools/check_pages.py *.html` from that folder (Playwright in `.venv`); see `docs/TESTING_REPORT.md`.
+4. Deploy: `docs/DEPLOYMENT_GUIDE.md` (full or `--update`).

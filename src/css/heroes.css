@@ -1113,9 +1113,9 @@ main:has(.rp-hero){--rp-bg:#FAF8F4;--rp-ink:#2B2926;--rp-brown:#4A3A30;--rp-soft
 main:has(.rp-hero) > section{font-family:var(--rp-sans);overflow-x:clip}
 
 /* shared */
-.rp-btn{display:inline-flex;align-items:center;justify-content:center;gap:.9em;padding:16px 30px;background:var(--rp-gold);color:#FFFDF8;text-decoration:none;
-  font:500 12px/1 var(--rp-sans);letter-spacing:.12em;text-transform:uppercase;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);transition:background .4s}
-.rp-btn:hover,.rp-btn:focus-visible{background:var(--rp-brown)}
+.rp-btn{display:inline-flex;align-items:center;justify-content:center;gap:.9em;padding:16px 30px;background:var(--rp-gold);color:#221A14;text-decoration:none;
+  font:500 12px/1 var(--rp-sans);letter-spacing:.12em;text-transform:uppercase;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);transition:background .4s,color .4s}
+.rp-btn:hover,.rp-btn:focus-visible{background:var(--rp-brown);color:#FFFDF8}
 .rp-ne{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.4}
 .rp-head{position:relative;display:block;padding:0 4.4vw;--hx:21.8vw;--hi:11.8vw}
 .rp-aside{position:absolute;left:4.4vw;top:.6vw;margin:0;font:500 clamp(10px,.86vw,13px)/1.35 var(--rp-sans);text-transform:uppercase;color:var(--rp-ink)}
@@ -1156,9 +1156,9 @@ main:has(.rp-hero) > section{font-family:var(--rp-sans);overflow-x:clip}
 .rp-title{margin:0 0 clamp(28px,3vw,48px);display:grid;font-weight:400}
 .rp-t1{font:200 clamp(5rem,1rem + 12.4vw,15rem)/.82 var(--rp-hero-sans);letter-spacing:-.02em;text-transform:uppercase;animation:rp-up 1.4s var(--rp-ease) .2s both}
 .rp-t2{margin-top:clamp(18px,2vw,30px);font:400 clamp(1.05rem,.7rem + 1.2vw,1.9rem)/1.15 var(--rp-hero-sans);letter-spacing:.02em;text-transform:uppercase;animation:rp-up 1.4s var(--rp-ease) .45s both}
-.rp-hero .rp-btn{gap:.9em;padding:15px 26px 15px 24px;background:#B89668;color:#FBF7F0;font:500 11px/1 var(--rp-hero-sans);letter-spacing:.18em;
+.rp-hero .rp-btn{gap:.9em;padding:15px 26px 15px 24px;background:#B89668;color:#221A14;font:500 11px/1 var(--rp-hero-sans);letter-spacing:.18em;
   clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);animation:rp-up 1.4s var(--rp-ease) .65s both}
-.rp-hero .rp-btn:hover,.rp-hero .rp-btn:focus-visible{background:#4A3424}
+.rp-hero .rp-btn:hover,.rp-hero .rp-btn:focus-visible{background:#4A3424;color:#FBF7F0}
 .rp-list{position:absolute;right:var(--pad);top:clamp(118px,15vh,160px);margin:0;padding:0;list-style:none;display:grid;justify-items:end;gap:2px;animation:rp-up 1.4s var(--rp-ease) .5s both}
 .rh-tab{padding:5px 0;border:0;background:none;cursor:pointer;font:500 11px/1.4 var(--rp-hero-sans);letter-spacing:.16em;text-transform:uppercase;color:rgba(251,247,240,.72);
   background-image:linear-gradient(currentColor,currentColor);background-size:0 1px;background-position:100% 100%;background-repeat:no-repeat;transition:color .4s,background-size .5s}

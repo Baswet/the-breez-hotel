@@ -1,6 +1,6 @@
 # Deployment guide
 
-> **Status: live.** The frontend is deployed and current: `gh-pages` is built from `site/` (via `python3 tools/build_site.py`) and serves https://baswet.github.io/the-breez-hotel/. Confirmed up to date with `main`/`heroes-v2` as of the 2026-12-03 audit (`docs/PROJECT_AUDIT.md`). Deploys are manual (no CI workflow publishes `gh-pages` automatically yet). Nothing beyond this GitHub Pages preview will be published to the hotel's own domain or hosting without the hotel's explicit approval.
+> **Status: live.** The frontend is deployed and current: `gh-pages` is built from `site/` (via `python3 tools/build_site.py`) and serves https://baswet.github.io/the-breez-hotel/. Confirmed up to date with `main`/`heroes-v2` as of the 2026-12-03 audit (`docs/PROJECT_AUDIT.md`). Deploys are manual (no CI workflow publishes `gh-pages` automatically yet). Since 2026-12-04 the newer branch build also runs on a hidden staging address on cPanel (below); `gh-pages` has not been updated with this branch's work. Nothing will be published to the hotel's own domain without the hotel's explicit approval.
 
 ## Before any production-domain launch
 
@@ -27,7 +27,15 @@ A **temporary staging** address on the owner's cPanel account, in its own folder
 | Document root | `~/breez.germaineinstitute.ac.ke` (its own folder; created 2026-12-04, not shared with any other domain) |
 | Outside the web root | `~/breez-data/` (rate-limit counters, outcome log; later the database settings) |
 | HTTPS | Valid certificate on the subdomain; `.htaccess` redirects HTTP to HTTPS |
-| PHP | Account default (version reported by `verify_deploy.php`) |
+| PHP | 7.4.33 (account default, reported by `verify_deploy.php`); `enquiry.php` uses nothing newer |
+| Backups | `~/breez-backups/site-20261204-before-first-deploy.zip` (empty folder as created), `site-20261204-v1-deployed.zip` (first deploy, before the accessibility update) |
+
+### Deploy record
+
+| Date | What | Verified |
+|---|---|---|
+| 2026-12-04 | First deploy: 3 parts, 234 files, `.htaccess` merged with the cPanel block | `verify_deploy.php` 234/234; live checks in `docs/TESTING_REPORT.md` |
+| 2026-12-04 | Accessibility update: `breez-update.zip`, 14 files | `verify_deploy.php` 234/234; live axe 0 violations (`docs/TESTING_REPORT.md`) |
 
 ### Deploying
 
@@ -39,6 +47,8 @@ A **temporary staging** address on the owner's cPanel account, in its own folder
 6. `.htaccess`: the server's file contains a block cPanel manages (`# BEGIN cPanel-generated php ini directives` … `# END …`). Keep that block and replace everything else with `build/cpanel/.htaccess`.
 7. Upload `tools/verify_deploy.php` to the document root, open `https://breez.germaineinstitute.ac.ke/verify_deploy.php`, confirm `"ok": true` with every file matching, then **delete it**.
 8. Check every page over HTTPS on desktop and phone (see `docs/TESTING_REPORT.md`).
+
+**Smaller updates.** Keep a copy of the `build/MANIFEST.sha256` that is live, rebuild, then `python tools/package_cpanel.py --update that-copy.sha256`. It writes `build/breez-update.zip` with only the new or changed files and the new manifest, and lists any file to delete on the server. It never includes `api/config.php`, so the server's email setting is kept. Back up, upload, extract it over the site, then run step 7 as usual.
 
 ### Rolling back
 

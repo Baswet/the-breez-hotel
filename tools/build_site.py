@@ -294,7 +294,7 @@ def header(slug):
   <div class="ov-foot"><a class="btn btn--book" href="book.html">{ICON['cal']} Book now</a><a class="btn btn--wa" href="{WA}" target="_blank" rel="noopener">{ICON['wa']} WhatsApp {PHONE_DISPLAY}</a><a class="btn btn--light" href="{TEL}">{ICON['phone']} Call reception</a></div>
 </div>'''
 
-MARK_HTML = ('<a class="mark" href="index.html" aria-label="The Breez Hotel, home">' + BM.pavilion('mark-emb') +
+MARK_HTML = ('<a class="mark" href="index.html" aria-label="The Breez Hotel · Busia, home">' + BM.pavilion('mark-emb') +
              '<span class="mark-txt">' + BM.wordmark('mark-word') + '<span>Hotel · Busia</span></span></a>')
 
 def footer():
@@ -305,7 +305,7 @@ def footer():
   <svg class="ftr-edge" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V78L330 104L640 40L800 82L1010 58L1440 96V120Z"/></svg>
   <div class="wrap ftr-body">
     <div class="ftr-grid">
-      <div class="ftr-brand"><a class="ftr-mark" href="index.html" aria-label="The Breez Hotel, home"><b>The Breez</b><span>Hotel &middot; Busia</span></a><p>Karibu. We look forward to welcoming you.</p></div>
+      <div class="ftr-brand"><a class="ftr-mark" href="index.html" aria-label="The Breez Hotel · Busia, home"><b>The Breez</b> <span>Hotel &middot; Busia</span></a><p>Karibu. We look forward to welcoming you.</p></div>
       <nav class="ftr-nav" aria-label="Footer"><span class="label">Explore</span><ul>{ul(g1)}</ul></nav>
       <nav class="ftr-nav" aria-label="Footer, more"><span class="label">&nbsp;</span><ul>{ul(g2)}</ul></nav>
       <div class="ftr-contact"><span class="label">Contact</span><ul><li><a href="{TEL}">{PHONE_DISPLAY}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li>{ADDRESS}</li></ul>
@@ -570,7 +570,7 @@ def editorial():
     M = {m[0]: m for m in MOODS}
     def tile(cls, key, title, line, desc, url, sizes='(max-width:900px) 100vw, 26vw'):
         return (f'<a class="mm-t mm-t--{cls}" href="{url}" aria-label="{title}. {line}. {desc}"><figure class="mm-ph">{img(key, sizes)}</figure>'
-                f'<span class="mm-cap" aria-hidden="true"><span class="mm-cap-t">{title}</span><span class="mm-cap-l">{line}</span></span></a>')
+                f'<span class="mm-cap" aria-hidden="true"><span class="mm-cap-t">{title}</span> <span class="mm-cap-l">{line}</span></span></a>')
     n1, n2, n3, n4 = M['01'], M['02'], M['03'], M['04']
     tiles = ''.join([
         tile('pair', 'garden-gazebo-roof', n1[1], strip(n1[2]), n1[4], n1[5]),
@@ -1042,11 +1042,11 @@ def meetings():
     return f'''<section class="me-hero" data-me-hero aria-label="Meetings and events at The Breez">
   <span class="me-hero-edge" data-hero-edge aria-hidden="true"></span>
   <div class="me-stage">
-    <p class="me-say" aria-label="Gather beautifully. Every detail matters.">
-      <span class="me-say-a" aria-hidden="true">Gather</span>
-      <span class="me-say-b" aria-hidden="true">beautifully.</span>
-      <span class="me-say-c" aria-hidden="true">Every</span>
-      <span class="me-say-d" aria-hidden="true">detail matters.</span>
+    <p class="me-say">
+      <span class="me-say-a">Gather</span>
+      <span class="me-say-b">beautifully.</span>
+      <span class="me-say-c">Every</span>
+      <span class="me-say-d">detail matters.</span>
     </p>
     {pic('marquee-lawn', 'me-strip-ph', '(max-width:760px) 90vw, 75vw')}
     <span class="me-slot" aria-hidden="true"></span>
