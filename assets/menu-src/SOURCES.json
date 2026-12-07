@@ -1,0 +1,436 @@
+{
+ "english": {
+  "alt": "Full English breakfast",
+  "source": "Unsplash",
+  "id": "photo-1655979283362-535e6a167a53",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1655979283362-535e6a167a53",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "pancakes": {
+  "alt": "Stack of pancakes",
+  "source": "Unsplash",
+  "id": "photo-1541288097308-7b8e3f58c4c6",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1541288097308-7b8e3f58c4c6",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "eggs": {
+  "alt": "Fried eggs",
+  "source": "Unsplash",
+  "id": "photo-1582169505937-b9992bd01ed9",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1582169505937-b9992bd01ed9",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "continental": {
+  "alt": "Croissants and bread with milk",
+  "source": "Unsplash",
+  "id": "photo-1612366747681-e4ca6992b1e9",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1612366747681-e4ca6992b1e9",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "sausages": {
+  "alt": "Grilled sausages",
+  "source": "Unsplash",
+  "id": "photo-1624772398061-bbfa87ec6b5a",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1624772398061-bbfa87ec6b5a",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "mandazi": {
+  "alt": "Mandazi on a plate",
+  "source": "Pexels",
+  "id": "36675787",
+  "page": "https://www.pexels.com/photo/36675787/",
+  "file_url": "https://images.pexels.com/photos/36675787/pexels-photo-36675787.jpeg",
+  "license": "Pexels License",
+  "license_url": "https://www.pexels.com/license/"
+ },
+ "soup-veg": {
+  "alt": "Vegetable soup",
+  "source": "Unsplash",
+  "id": "photo-1643786661490-966f1877effa",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1643786661490-966f1877effa",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "soup-chicken": {
+  "alt": "Chicken broth",
+  "source": "Unsplash",
+  "id": "photo-1652088079703-38f4a8d6b981",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1652088079703-38f4a8d6b981",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "samosa": {
+  "alt": "Samosas",
+  "source": "Unsplash",
+  "id": "photo-1601050690597-df0568f70950",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1601050690597-df0568f70950",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "springroll": {
+  "alt": "Fried spring rolls",
+  "source": "Unsplash",
+  "id": "photo-1787273670681-b1886c2807a3",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1787273670681-b1886c2807a3",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "salad": {
+  "alt": "Garden salad",
+  "source": "Unsplash",
+  "id": "photo-1667657682263-86e924b34fd9",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1667657682263-86e924b34fd9",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "wings": {
+  "alt": "Chicken wings with a dip",
+  "source": "Unsplash",
+  "id": "photo-1527477396000-e27163b481c2",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1527477396000-e27163b481c2",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "beef-stew": {
+  "alt": "Stewed beef with rice",
+  "source": "Unsplash",
+  "id": "photo-1773620494047-50cb58f59bc5",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1773620494047-50cb58f59bc5",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "chicken-chips": {
+  "alt": "Fried chicken and chips",
+  "source": "Unsplash",
+  "id": "photo-1580217593608-61931cefc821",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1580217593608-61931cefc821",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "biryani": {
+  "alt": "Chicken biryani",
+  "source": "Unsplash",
+  "id": "photo-1631515243349-e0cb75fb8d3a",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "pilau": {
+  "alt": "Rice cooked with meat",
+  "source": "Unsplash",
+  "id": "photo-1634324092526-91f5e878b72f",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1634324092526-91f5e878b72f",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "grilled-chicken": {
+  "alt": "Grilled chicken",
+  "source": "Unsplash",
+  "id": "photo-1777891258069-454e66f8bedc",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1777891258069-454e66f8bedc",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "beef-fry": {
+  "alt": "Fried beef with peppers",
+  "source": "Unsplash",
+  "id": "photo-1604908177453-7462950a6a3b",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1604908177453-7462950a6a3b",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "ugali": {
+  "alt": "Ugali with fish stew and beans",
+  "source": "Pexels",
+  "id": "37100094",
+  "page": "https://www.pexels.com/photo/37100094/",
+  "file_url": "https://images.pexels.com/photos/37100094/pexels-photo-37100094.jpeg",
+  "license": "Pexels License",
+  "license_url": "https://www.pexels.com/license/"
+ },
+ "nyama-choma": {
+  "alt": "Roast meat platter",
+  "source": "Pexels",
+  "id": "36968587",
+  "page": "https://www.pexels.com/photo/36968587/",
+  "file_url": "https://images.pexels.com/photos/36968587/pexels-photo-36968587.jpeg",
+  "license": "Pexels License",
+  "license_url": "https://www.pexels.com/license/"
+ },
+ "goat": {
+  "alt": "Fried meat being served",
+  "source": "Pexels",
+  "id": "6210451",
+  "page": "https://www.pexels.com/photo/6210451/",
+  "file_url": "https://images.pexels.com/photos/6210451/pexels-photo-6210451.jpeg",
+  "license": "Pexels License",
+  "license_url": "https://www.pexels.com/license/"
+ },
+ "githeri": {
+  "alt": "Beans and maize",
+  "source": "Pexels",
+  "id": "37099771",
+  "page": "https://www.pexels.com/photo/37099771/",
+  "file_url": "https://images.pexels.com/photos/37099771/pexels-photo-37099771.jpeg",
+  "license": "Pexels License",
+  "license_url": "https://www.pexels.com/license/"
+ },
+ "tilapia": {
+  "alt": "Fried tilapia with lime",
+  "source": "Pexels",
+  "id": "33649028",
+  "page": "https://www.pexels.com/photo/33649028/",
+  "file_url": "https://images.pexels.com/photos/33649028/pexels-photo-33649028.jpeg",
+  "license": "Pexels License",
+  "license_url": "https://www.pexels.com/license/"
+ },
+ "tilapia-grill": {
+  "alt": "Grilled whole fish on banana leaf",
+  "source": "Unsplash",
+  "id": "photo-1718942899999-b3da4177ee2a",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1718942899999-b3da4177ee2a",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "fillet": {
+  "alt": "Fish fillet with lemon",
+  "source": "Unsplash",
+  "id": "photo-1597692493640-b70139c9e4ed",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1597692493640-b70139c9e4ed",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "fishfingers": {
+  "alt": "Fried fish and chips",
+  "source": "Unsplash",
+  "id": "photo-1697748836791-9ddf7e616ece",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1697748836791-9ddf7e616ece",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "fish-curry": {
+  "alt": "Fish curry",
+  "source": "Unsplash",
+  "id": "photo-1626508035297-0cd27c397d67",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1626508035297-0cd27c397d67",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "fries": {
+  "alt": "Chips",
+  "source": "Unsplash",
+  "id": "photo-1630384060421-cb20d0e0649d",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1630384060421-cb20d0e0649d",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "burger": {
+  "alt": "Beef burger and chips",
+  "source": "Unsplash",
+  "id": "photo-1551782450-17144efb9c50",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1551782450-17144efb9c50",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "chicken-burger": {
+  "alt": "Fried chicken burger",
+  "source": "Unsplash",
+  "id": "photo-1637710847214-f91d99669e18",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1637710847214-f91d99669e18",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "club": {
+  "alt": "Club sandwich and chips",
+  "source": "Unsplash",
+  "id": "photo-1676300184084-de35d56a9a70",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1676300184084-de35d56a9a70",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "toastie": {
+  "alt": "Toasted sandwich",
+  "source": "Unsplash",
+  "id": "photo-1528736235302-52922df5c122",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1528736235302-52922df5c122",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "fruit": {
+  "alt": "Plate of cut fruit",
+  "source": "Unsplash",
+  "id": "photo-1641642399576-487909d0ddbc",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1641642399576-487909d0ddbc",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "fruit-salad": {
+  "alt": "Fruit salad",
+  "source": "Unsplash",
+  "id": "photo-1631718051263-c567dca19362",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1631718051263-c567dca19362",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "cake": {
+  "alt": "Slice of chocolate cake",
+  "source": "Unsplash",
+  "id": "photo-1768260731727-275f15ed2556",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1768260731727-275f15ed2556",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "icecream": {
+  "alt": "Ice cream",
+  "source": "Unsplash",
+  "id": "photo-1597249536924-b226b1a1259d",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1597249536924-b226b1a1259d",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "yoghurt": {
+  "alt": "Yoghurt with fruit",
+  "source": "Unsplash",
+  "id": "photo-1530259152377-3a014e1092e0",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1530259152377-3a014e1092e0",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "passion": {
+  "alt": "Passion fruit",
+  "source": "Unsplash",
+  "id": "photo-1604495772376-9657f0035eb5",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1604495772376-9657f0035eb5",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "mango": {
+  "alt": "Mango juice",
+  "source": "Unsplash",
+  "id": "photo-1546173159-315724a31696",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1546173159-315724a31696",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "watermelon": {
+  "alt": "Watermelon juice",
+  "source": "Unsplash",
+  "id": "photo-1579503739626-d1cfa5cba7fa",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1579503739626-d1cfa5cba7fa",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "pineapple": {
+  "alt": "Pineapple juice",
+  "source": "Unsplash",
+  "id": "photo-1705246535138-953e01125cb0",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1705246535138-953e01125cb0",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "soda": {
+  "alt": "Soft drinks",
+  "source": "Unsplash",
+  "id": "photo-1568657624422-1b8713e79461",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1568657624422-1b8713e79461",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "water": {
+  "alt": "Glass of water",
+  "source": "Unsplash",
+  "id": "photo-1763619814029-fb9763f509c8",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1763619814029-fb9763f509c8",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "chai": {
+  "alt": "Tea with milk",
+  "source": "Unsplash",
+  "id": "photo-1541161284823-be8c6571a945",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1541161284823-be8c6571a945",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "coffee": {
+  "alt": "Coffee",
+  "source": "Unsplash",
+  "id": "photo-1506372023823-741c83b836fe",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1506372023823-741c83b836fe",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "cocoa": {
+  "alt": "Hot chocolate",
+  "source": "Unsplash",
+  "id": "photo-1517578239113-b03992dcdd25",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1517578239113-b03992dcdd25",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "dawa": {
+  "alt": "Hot lemon and ginger",
+  "source": "Unsplash",
+  "id": "photo-1682530016867-6fcc63df0cfb",
+  "page": null,
+  "file_url": "https://images.unsplash.com/photo-1682530016867-6fcc63df0cfb",
+  "license": "Unsplash License",
+  "license_url": "https://unsplash.com/license"
+ },
+ "chapati": {
+  "alt": "Chapati with bean stew",
+  "source": "Flickr via Openverse",
+  "id": "24f5c0c0-bd19-4ce3-b4d6-aa5c08a9027e",
+  "title": "Black-eyed bean and kidney bean curry with homemade chapati",
+  "creator": "andybullock77",
+  "page": "https://www.flickr.com/photos/94549249@N00/4047222887",
+  "file_url": "https://live.staticflickr.com/2791/4047222887_0b68f615be_b.jpg",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/"
+ }
+}

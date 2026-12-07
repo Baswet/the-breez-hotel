@@ -1,0 +1,17 @@
+# The Breez menu (/menu/). Copied to build/cpanel/menu/.htaccess by tools/build_menu.py.
+# The page, the offline worker and the app manifest are always checked for a newer copy;
+# styles and scripts carry a content hash in their names, so they may be kept for a year.
+<IfModule mod_headers.c>
+  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "^sw\.js$">
+    Header set Service-Worker-Allowed "/menu/"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  AddType font/woff2 .woff2
+  AddType image/webp .webp
+</IfModule>
+DirectoryIndex index.html

@@ -1,0 +1,106 @@
+{
+  "_about": "The Breez Hotel restaurant menu. tools/build_menu.py builds /menu/ from this file. price_status: 'recommended' = researched proposal awaiting the owner's approval (docs/MENU_RESEARCH.md); 'approved' = confirmed by the hotel. available: false shows the dish as 'Not available today'. photo: a key in the photos list below.",
+  "version": "2026-12-07",
+  "currency": "KES",
+  "price_status": "recommended",
+  "note": "Prices in Kenya shillings, taxes included. Sides can be swapped: ugali, rice, chips or chapati. Please tell your waiter about any allergy.",
+  "featured": {"item": "tilapia-fried", "label": "A Busia favourite"},
+  "categories": [
+    {"id": "breakfast", "name": "Breakfast", "script": "Good morning", "photo": ["english", "mandazi"], "items": [
+      {"id": "bf-english", "name": "Full English Breakfast", "desc": "Two eggs any style, beef sausages, baked beans, grilled tomato and toast, with tea or coffee", "price": 950, "photo": "english"},
+      {"id": "bf-kenyan", "name": "Kenyan Breakfast", "desc": "Boiled arrowroot and sweet potato, two eggs and mandazi, with a pot of African tea", "price": 750},
+      {"id": "bf-continental", "name": "Continental Breakfast", "desc": "Toast with butter and jam, a plate of seasonal fruit and a fresh juice, with tea or coffee", "price": 650, "photo": "continental"},
+      {"id": "bf-eggs", "name": "Eggs and Toast", "desc": "Two eggs fried, boiled or scrambled, with buttered toast", "price": 350, "photo": "eggs"},
+      {"id": "bf-omelette", "name": "Spanish Omelette", "desc": "Three eggs with onion, tomato and green pepper, served with toast", "price": 400},
+      {"id": "bf-pancakes", "name": "Pancakes", "desc": "Three soft pancakes with honey or syrup", "price": 350, "photo": "pancakes"},
+      {"id": "bf-sausages", "name": "Sausages", "desc": "Two grilled beef sausages", "price": 200, "photo": "sausages"},
+      {"id": "bf-mandazi", "name": "Mandazi", "desc": "Three fresh mandazi, lightly sweet", "price": 150, "photo": "mandazi"}
+    ]},
+    {"id": "starters", "name": "Starters & Light Bites", "short": "Starters", "script": "To begin", "photo": ["samosa", "wings"], "items": [
+      {"id": "st-soup-veg", "name": "Vegetable Soup", "desc": "A warm bowl of seasonal vegetables, with bread", "price": 300, "photo": "soup-veg"},
+      {"id": "st-soup-chicken", "name": "Chicken Soup", "desc": "Clear chicken broth with vegetables, with bread", "price": 400, "photo": "soup-chicken"},
+      {"id": "st-samosa", "name": "Beef Samosas", "desc": "Three crisp samosas with minced beef, lemon on the side", "price": 250, "photo": "samosa"},
+      {"id": "st-springrolls", "name": "Vegetable Spring Rolls", "desc": "Three golden rolls with a sweet chilli dip", "price": 300, "photo": "springroll"},
+      {"id": "st-salad", "name": "Garden Salad", "desc": "Lettuce, tomato, cucumber, carrot and onion with a light dressing", "price": 350, "photo": "salad"},
+      {"id": "st-kachumbari", "name": "Kachumbari", "desc": "Fresh tomato, onion and coriander salad", "price": 150},
+      {"id": "st-wings", "name": "Chicken Wings", "desc": "Six wings, fried or barbecue, with a dip", "price": 650, "photo": "wings"}
+    ]},
+    {"id": "mains", "name": "Main Courses", "short": "Mains", "script": "From our kitchen", "photo": ["biryani", "grilled-chicken"], "items": [
+      {"id": "mn-beef-rice", "name": "Beef Stew with Rice", "desc": "Slow-cooked beef in a tomato and onion sauce, with rice and greens", "price": 700, "photo": "beef-stew"},
+      {"id": "mn-beef-ugali", "name": "Beef Stew with Ugali", "desc": "Our beef stew with ugali and sukuma wiki", "price": 650},
+      {"id": "mn-chicken-chips", "name": "Chicken and Chips", "desc": "A quarter chicken, fried or grilled, with chips and kachumbari", "price": 750, "photo": "chicken-chips"},
+      {"id": "mn-chicken-rice", "name": "Chicken Stew with Rice", "desc": "A quarter chicken in a rich tomato sauce, with rice", "price": 750},
+      {"id": "mn-biryani", "name": "Chicken Biryani", "desc": "Spiced rice layered with chicken, with kachumbari", "price": 850, "photo": "biryani"},
+      {"id": "mn-pilau", "name": "Beef Pilau", "desc": "Rice cooked with beef and pilau spices, with kachumbari", "price": 700, "photo": "pilau"},
+      {"id": "mn-grilled-chicken", "name": "Grilled Half Chicken", "desc": "Half a chicken from the grill, with your choice of side", "price": 1200, "photo": "grilled-chicken"},
+      {"id": "mn-beef-fry", "name": "Beef Dry Fry", "desc": "Tender beef fried with onion, tomato and green pepper, with your choice of side", "price": 750, "photo": "beef-fry"}
+    ]},
+    {"id": "kenyan", "name": "Kenyan Favourites", "short": "Kenyan", "script": "Tastes of home", "photo": ["nyama-choma", "ugali"], "items": [
+      {"id": "ke-ugali-beef", "name": "Ugali, Sukuma and Beef", "desc": "Ugali with sukuma wiki and beef stew: the Kenyan classic", "price": 650},
+      {"id": "ke-nyama", "name": "Nyama Choma", "desc": "Half a kilo of roast goat, with kachumbari and ugali", "price": 1100, "unit": "½ kg", "photo": "nyama-choma"},
+      {"id": "ke-goat-fry", "name": "Goat Fry", "desc": "Goat meat fried with onion and tomato, with ugali or rice", "price": 900, "photo": "goat"},
+      {"id": "ke-matoke", "name": "Matoke with Beef", "desc": "Green bananas stewed with beef and tomato", "price": 650},
+      {"id": "ke-githeri", "name": "Githeri", "desc": "Maize and beans cooked with onion and tomato", "price": 400, "photo": "githeri"},
+      {"id": "ke-chapati-beans", "name": "Chapati and Beans", "desc": "Two soft chapatis with a bowl of stewed beans", "price": 350, "photo": "chapati"},
+      {"id": "ke-greens", "name": "Traditional Vegetables", "desc": "Managu, kunde or saga, as available, with ugali", "price": 400},
+      {"id": "ke-omena", "name": "Omena with Ugali", "desc": "Small lake fish fried with tomato and onion, with ugali and greens", "price": 450}
+    ]},
+    {"id": "fish", "name": "Fish", "script": "From the lake", "photo": ["tilapia", "fillet"], "items": [
+      {"id": "tilapia-fried", "name": "Whole Fried Tilapia", "desc": "A whole tilapia, fried golden, with ugali and sukuma wiki, rice or chips", "price": 1100, "photo": "tilapia"},
+      {"id": "fi-grilled", "name": "Grilled Tilapia", "desc": "A whole tilapia from the grill with lemon, with your choice of side", "price": 1200, "photo": "tilapia-grill"},
+      {"id": "fi-fillet", "name": "Fish Fillet", "desc": "Pan-fried fillet with lemon butter, with rice or chips", "price": 950, "photo": "fillet"},
+      {"id": "fi-fingers", "name": "Fish Fingers and Chips", "desc": "Crumbed fish fingers with chips and tartare sauce", "price": 650, "photo": "fishfingers"},
+      {"id": "fi-curry", "name": "Fish Curry", "desc": "Fish in a mild coconut curry, with rice or chapati", "price": 950, "photo": "fish-curry"}
+    ]},
+    {"id": "snacks", "name": "Snacks & Sandwiches", "short": "Snacks", "script": "Something quick", "photo": ["burger", "fries"], "items": [
+      {"id": "sn-chips", "name": "Chips", "desc": "A plate of hot chips", "price": 250, "photo": "fries"},
+      {"id": "sn-masala", "name": "Chips Masala", "desc": "Chips tossed in a spiced tomato masala", "price": 350},
+      {"id": "sn-sausage-chips", "name": "Sausage and Chips", "desc": "Two beef sausages with chips", "price": 400},
+      {"id": "sn-burger", "name": "Beef Burger", "desc": "Beef patty, lettuce, tomato and cheese, with chips", "price": 750, "photo": "burger"},
+      {"id": "sn-chicken-burger", "name": "Chicken Burger", "desc": "Fried chicken breast, lettuce and mayonnaise, with chips", "price": 750, "photo": "chicken-burger"},
+      {"id": "sn-club", "name": "Club Sandwich", "desc": "Chicken, egg, tomato and lettuce in toasted bread, with chips", "price": 650, "photo": "club"},
+      {"id": "sn-toastie", "name": "Toasted Cheese and Tomato", "desc": "A toasted sandwich of cheese and tomato", "price": 400, "photo": "toastie"},
+      {"id": "sn-chicken-portion", "name": "Chicken Portion", "desc": "A quarter chicken, fried, on its own", "price": 550}
+    ]},
+    {"id": "sides", "name": "Sides", "script": "On the side", "items": [
+      {"id": "sd-ugali", "name": "Ugali", "desc": "", "price": 100},
+      {"id": "sd-rice", "name": "Rice", "desc": "", "price": 150},
+      {"id": "sd-chapati", "name": "Chapati", "desc": "One piece", "price": 80},
+      {"id": "sd-sukuma", "name": "Sukuma Wiki", "desc": "", "price": 150},
+      {"id": "sd-chips", "name": "Chips, side", "desc": "", "price": 200}
+    ]},
+    {"id": "desserts", "name": "Desserts", "script": "Something sweet", "photo": ["fruit-salad", "icecream"], "items": [
+      {"id": "ds-fruit", "name": "Fresh Fruit Plate", "desc": "Seasonal fruit, sliced", "price": 250, "photo": "fruit"},
+      {"id": "ds-fruit-salad", "name": "Fruit Salad", "desc": "Chopped seasonal fruit in its juice", "price": 350, "photo": "fruit-salad"},
+      {"id": "ds-fruit-ice", "name": "Fruit Salad with Ice Cream", "desc": "Fruit salad with a scoop of vanilla", "price": 450},
+      {"id": "ds-cake", "name": "Slice of Cake", "desc": "Ask for today's cake", "price": 300, "photo": "cake"},
+      {"id": "ds-icecream", "name": "Ice Cream", "desc": "Two scoops: vanilla, chocolate or strawberry", "price": 300, "photo": "icecream"},
+      {"id": "ds-yoghurt", "name": "Yoghurt and Fruit", "desc": "Natural yoghurt with fruit", "price": 300, "photo": "yoghurt"}
+    ]},
+    {"id": "juices", "name": "Fresh Juices", "short": "Juices", "script": "Freshly pressed", "photo": ["passion", "watermelon"], "items": [
+      {"id": "ju-passion", "name": "Passion", "desc": "Glass", "price": 250, "photo": "passion"},
+      {"id": "ju-mango", "name": "Mango", "desc": "Glass", "price": 250, "photo": "mango"},
+      {"id": "ju-watermelon", "name": "Watermelon", "desc": "Glass", "price": 250, "photo": "watermelon"},
+      {"id": "ju-pineapple", "name": "Pineapple", "desc": "Glass", "price": 250, "photo": "pineapple"},
+      {"id": "ju-tropical", "name": "Tropical Mix", "desc": "Mango, pineapple and passion", "price": 300}
+    ]},
+    {"id": "cold", "name": "Soft Drinks & Water", "short": "Soft drinks", "script": "Ice cold", "photo": ["soda"], "items": [
+      {"id": "cd-soda", "name": "Soda", "desc": "300 ml bottle", "price": 100, "photo": "soda"},
+      {"id": "cd-soda-500", "name": "Soda", "desc": "500 ml", "price": 150},
+      {"id": "cd-water-500", "name": "Mineral Water", "desc": "500 ml", "price": 100, "photo": "water"},
+      {"id": "cd-water-1l", "name": "Mineral Water", "desc": "1 litre", "price": 150},
+      {"id": "cd-sparkling", "name": "Sparkling Water", "desc": "500 ml", "price": 200},
+      {"id": "cd-packed-juice", "name": "Packed Juice", "desc": "Ask for the flavours we have", "price": 200}
+    ]},
+    {"id": "hot", "name": "Hot Drinks", "short": "Hot drinks", "script": "Tea time", "photo": ["chai", "coffee"], "items": [
+      {"id": "hd-chai", "name": "Kenyan Tea", "desc": "Cup of tea with milk", "price": 150, "photo": "chai"},
+      {"id": "hd-african", "name": "African Tea", "desc": "Tea leaves boiled in milk; pot for one", "price": 200},
+      {"id": "hd-masala", "name": "Masala Tea", "desc": "Spiced milk tea", "price": 200},
+      {"id": "hd-black-tea", "name": "Black Tea", "desc": "With lemon on request", "price": 100},
+      {"id": "hd-coffee", "name": "White Coffee", "desc": "Cup", "price": 200, "photo": "coffee"},
+      {"id": "hd-black-coffee", "name": "Black Coffee", "desc": "Cup", "price": 150},
+      {"id": "hd-cocoa", "name": "Hot Chocolate", "desc": "Cup", "price": 250, "photo": "cocoa"},
+      {"id": "hd-dawa", "name": "Dawa", "desc": "Hot water with lemon, ginger and honey", "price": 250, "photo": "dawa"}
+    ]}
+  ]
+}

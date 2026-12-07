@@ -40,6 +40,7 @@ Branch `feature/rooms-content-dashboard-2026-12-04`. Not yet deployed: the live 
 | Testing | COMPLETED | `docs/TESTING_REPORT.md` |
 | Live deployment | COMPLETED | Deployed 2026-12-04 (commit `47c4733`), backup `site-20261204-v3-before-rooms.zip` |
 | Navigation: one header on every page (transparent over the opening, ivory with dark type once scrolled, slimmer) | COMPLETED, deployed | `tools/build_site.py` (`HDR_OVER`), `src/css/heroes.css`, `src/css/site.css`, `src/js/site.js`; backup `site-20261204-v4-before-nav.zip` |
+| Digital restaurant menu at `/menu/` (photographs, search, order list kept on the phone, offline, QR cards, hotel Wi-Fi edition) | COMPLETED, deployed 2026-12-07 with prices marked proposed | `content/menu.json`, `src/menu/`, `tools/build_menu.py`, `tools/menu_qr.py`, `tools/menu_local_server.py`, `tools/test_menu.py`; `docs/MENU_RESEARCH.md`, `docs/MENU_GUIDE.md`; backup `site-20261207-v5-before-menu.zip` |
 
 ## Waiting on the owner
 
@@ -49,6 +50,8 @@ Branch `feature/rooms-content-dashboard-2026-12-04`. Not yet deployed: the live 
 4. Whether to merge the branch into `main` and refresh the GitHub Pages copy (not needed for the live site).
 5. Optional: Directory Privacy password on the staging folder if it must be private (noindex hides it from search but does not lock it).
 6. Only for the staff tools: create the database and user in `docs/DATABASE_DESIGN.md`.
+7. Menu: approve or change the 74 recommended prices and confirm dishes and portions (`docs/MENU_RESEARCH.md` section 3); then set `price_status` to `approved` and redeploy `menu/`.
+8. Menu: print and test the QR cards on real phones; decide whether to run the hotel Wi-Fi edition on an always-on hotel computer (`docs/MENU_GUIDE.md`), and test it on site with the internet unplugged at the router.
 
 ## How to resume
 

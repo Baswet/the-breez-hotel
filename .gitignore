@@ -40,3 +40,6 @@ Thumbs.db
 
 # design research: third-party references kept locally, not published
 design-references/
+
+# menu: original downloads (processed copies live in src/menu/img)
+assets/menu-src/*.jpg

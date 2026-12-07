@@ -28,7 +28,7 @@ The working website, on the owner's cPanel account in its own folder, until the 
 | Outside the web root | `~/breez-data/` (rate-limit counters, outcome log; later the database settings) |
 | HTTPS | Valid certificate on the subdomain; `.htaccess` redirects HTTP to HTTPS |
 | PHP | 7.4.33 (account default, reported by `verify_deploy.php`); `enquiry.php` uses nothing newer |
-| Backups | `~/breez-backups/`: `site-20261204-before-first-deploy.zip` (empty folder as created), `site-20261204-v1-deployed.zip` (first deploy), `site-20261204-v2-before-live.zip` (before the live build), `site-20261204-v3-before-rooms.zip` (before the rooms and dashboard release), `site-20261204-v4-before-nav.zip` (before the navigation and Rooms clean-up release) |
+| Backups | `~/breez-backups/`: `site-20261204-before-first-deploy.zip` (empty folder as created), `site-20261204-v1-deployed.zip` (first deploy), `site-20261204-v2-before-live.zip` (before the live build), `site-20261204-v3-before-rooms.zip` (before the rooms and dashboard release), `site-20261204-v4-before-nav.zip` (before the navigation and Rooms clean-up release), `site-20261207-v5-before-menu.zip` (before the digital menu) |
 | Source | GitHub `Baswet/the-breez-hotel`, branch `feature/rooms-content-dashboard-2026-12-04` (current live build; earlier: `docs/phase1-audit-2026-12-03`). `main` and `gh-pages` are unchanged: cPanel is deployed from the build, so neither is needed for it |
 
 ### Deploy record
@@ -40,6 +40,7 @@ The working website, on the owner's cPanel account in its own folder, until the 
 | 2026-12-04 | **Live build**, commit `47c7528`: own canonical address, design lab removed (`lab/` deleted on the server), Content Security Policy, `.htaccess` replaced (cPanel block kept). Backup first: `site-20261204-v2-before-live.zip` | `verify_deploy.php` 233/233; live journeys, CSP, axe and links (`docs/TESTING_REPORT.md`) |
 | 2026-12-04 | **Rooms, pathways and dashboard**, commit `47c4733`: `--update` package, `manage/` added. Backup first: `site-20261204-v3-before-rooms.zip` | `verify_deploy.php` 239/239; live paths, dashboard, journeys and axe (`docs/TESTING_REPORT.md`) |
 | 2026-12-04 | **Navigation and Rooms clean-up**: one header for every page (transparent at the top, ivory once scrolled, slimmer); comparison, packages, families and event-stay sections removed from Rooms. `--update` package, 15 files, no deletions, `api/config.php` not included. Backup first: `site-20261204-v4-before-nav.zip` | `verify_deploy.php` 239/239; live checks in `docs/TESTING_REPORT.md` |
+| 2026-12-07 | **Digital menu at `/menu/`**: a separate static page with its own fonts, styles, script, photographs and offline service worker; prices shown as proposed. `--update` package, 111 new files all under `menu/`, no other file changed or deleted, `api/config.php` not included. Backup first: `site-20261207-v5-before-menu.zip` | `verify_deploy.php` 350/350; `tools/test_menu.py` live 175/175 (offline included); every existing page byte-identical to the build |
 
 ### Deploying
 
@@ -71,7 +72,7 @@ The working website, on the owner's cPanel account in its own folder, until the 
    - `/manage/` opens, and shows `X-Robots-Tag: noindex`.
 5. **Optional (owner).** Limit `/manage/` to the hotel's IP address (`manage/.htaccess`), or protect it with cPanel Directory Privacy. The owner sets the password.
 
-**Rollback.** Extract the backup taken before the release (latest: `site-20261204-v4-before-nav.zip`), as below. The booking workflow (`book.html`, the WhatsApp and email hand-off, `api/enquiry.php`) is unchanged by this release apart from the new prefill links that lead into it.
+**Rollback.** Extract the backup taken before the release (latest: `site-20261207-v5-before-menu.zip`; to remove only the menu, delete the `menu/` folder), as below. The booking workflow (`book.html`, the WhatsApp and email hand-off, `api/enquiry.php`) is unchanged by this release apart from the new prefill links that lead into it.
 
 ### Rolling back
 
