@@ -27,7 +27,7 @@ Branch `feature/rooms-content-dashboard-2026-12-04`. Tested on the local `build/
 | Navigation, 12 pages × 1440 / 1024 / 390 px: transparent at the top, fixed, height, ivory after scrolling, slimmer when solid, dark type with ≥ 4.5:1 contrast, transparent again at the top, every header and menu link 200, menu opens, Escape and Close shut it, Book visible (header button; the bottom dock on phones), no script errors | 780 / 783 | 780 / 783 |
 | Rooms removal and new paths (removed sections and their text absent, four room showcases, photographs, booking prefill, floating action, events prefill, gallery, preview) | 87 / 87 | 87 / 87 |
 | Customer journeys | 146 / 148 | 145 / 148 |
-| Dashboard `/manage/` | 33 / 33 | not rerun (unchanged) |
+| Dashboard `/manage/` | 33 / 33 | 32 / 33 (the one failure is the Google Fonts request axe makes, blocked by the site's own Content Security Policy; without axe there are no errors, as recorded for the previous release) |
 | Accessibility, axe WCAG 2.2 AA | 0 violations | 0 violations |
 | Links and console sweep | 232 links, no problems | 232 links, no problems |
 | Responsive layout, 13 pages × 8 widths | 104 / 104 ok | — |
