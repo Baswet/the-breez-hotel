@@ -2025,3 +2025,78 @@ main .pw-l a[href][href]:not(.btn):not(.au-link){text-decoration:none}
 .ml-g li b{font-weight:500;color:var(--green);white-space:nowrap}
 @media (max-width:760px){.ml{grid-template-columns:1fr}}
 .rd:has(+ .rp-port-note){margin-bottom:clamp(28px,3vw,48px)}
+
+/* ---- About: margin artwork below the hero (tools/about_art.py, docs/ABOUT_MARGINS.md) -------------------------------
+   Each section has its own arrangement in the side margins (var(--pad)); content always sits above it. The hero is not
+   touched. Line art draws in once as the section scrolls in; nothing moves afterwards. */
+.p-about .au-story,.p-about .au-wel,.p-about .au-stay{position:relative;overflow:hidden}
+.p-about .au-story>:not(.mg),.p-about .au-wel>:not(.mg),.p-about .au-stay>:not(.mg){position:relative;z-index:1}
+.mg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.mg svg{display:block;overflow:visible}
+.js .mg.rv{transform:none;transition:opacity 1.6s var(--ease)}
+.mg .dr{stroke-dasharray:1;stroke-dashoffset:0}
+.js .mg.rv .dr{stroke-dashoffset:1;transition:stroke-dashoffset 2.8s var(--ease) .25s}
+.js .mg.rv.in .dr{stroke-dashoffset:0}
+.mg-l{position:absolute;left:0;top:0;bottom:0;width:var(--pad);display:flex;flex-direction:column;align-items:center}
+.mg-note{display:block;font:700 .58rem/1 var(--f-text);letter-spacing:.36em;text-transform:uppercase;white-space:nowrap;
+  writing-mode:vertical-rl;transform:rotate(180deg);color:var(--sand-ink);opacity:.72}
+.mg-m{display:none}
+
+/* 01 Our story: a fern rising on the left; a hairline with three diamonds on the right */
+.mg--story .mg-l{justify-content:flex-end;padding-bottom:clamp(18px,2.6vw,44px)}
+.mg-fern{width:calc(var(--pad) * .86);height:auto;aspect-ratio:64/400}
+.mg-fern .mg-fill{opacity:.5}
+.mg-rail{position:absolute;right:0;top:clamp(64px,7vw,112px);bottom:clamp(64px,7vw,112px);width:var(--pad);
+  display:flex;flex-direction:column;align-items:center;gap:12px}
+.mg-line{display:block;flex:1;width:1px;background:linear-gradient(#C9A97C00,#C9A97C 18%,#C9A97C 82%,#C9A97C00);opacity:.75}
+.mg-line--s{flex:0 0 52px}
+.mg-dia{display:block;width:7px;height:7px;border:1px solid #B8956A;transform:rotate(45deg)}
+.mg-dia.is-on{background:#B8956A}
+
+/* 02 The welcome: a champagne S-curve with two leaves, and a soft sage light in the corner */
+.mg--welcome::before{content:"";position:absolute;left:-12%;top:-36%;width:56%;height:96%;
+  background:radial-gradient(closest-side,rgba(169,183,155,.13),rgba(169,183,155,0))}
+.mg--welcome .mg-l{justify-content:space-between;padding:0 0 clamp(28px,3.4vw,56px)}
+.mg-curve{width:calc(var(--pad) * .9);height:auto;aspect-ratio:70/420}
+.mg-curve .mg-fill{opacity:.85}
+.mg--welcome .mg-note{color:var(--sand-soft);opacity:.55}
+
+/* 03 Your stay: a palm frond behind the gallery's right edge; the pavilion arch and a sage shape on the left */
+.mg--stay .mg-r{position:absolute;top:-14px;right:calc(var(--pad) * .32 - 96px);width:clamp(150px,13vw,190px)}
+.mg-palm{width:100%;height:auto;aspect-ratio:170/470;opacity:.22}
+.mg--stay .mg-l{padding-top:clamp(64px,7vw,112px);gap:18px}
+.mg-arch{width:calc(var(--pad) * .46);height:auto;aspect-ratio:44/72}
+.mg--stay .mg-c{position:absolute;left:0;bottom:0;height:calc(clamp(64px,7vw,112px) - 26px)}
+.mg-blob{height:100%;width:auto;aspect-ratio:260/150}
+.mg-blob path:first-child{opacity:.26}
+.mg-blob path.dr{opacity:.55}
+
+/* 04 Gatherings: fine architectural corners over the photograph, then four layered waves into the footer */
+.mg--events{z-index:3}
+.mg-corner{position:absolute;width:clamp(36px,4vw,58px);height:clamp(36px,4vw,58px);border:0 solid rgba(226,207,182,.7)}
+.mg-corner--tr{top:clamp(26px,3vw,44px);right:calc(var(--pad) * .45);border-width:1px 1px 0 0}
+.mg-corner--bl{left:calc(var(--pad) * .3);bottom:calc(clamp(64px,9vw,150px) + 18px);width:calc(var(--pad) * .5);height:calc(var(--pad) * .5);border-width:0 0 1px 1px}
+.mg-note--ev{position:absolute;left:calc(var(--pad) / 2);top:clamp(80px,9vw,140px);translate:-50% 0;color:var(--sand-soft);opacity:.6}
+.mg-waves{position:absolute;left:0;right:0;bottom:-1px;z-index:3;display:block;width:100%;height:clamp(64px,9vw,150px);pointer-events:none}
+.p-about .au-ev-in{padding-bottom:calc(clamp(56px,6vw,96px) + clamp(64px,9vw,150px))}
+.p-about .ftr-edge{display:none}
+.p-about .ftr{padding-top:clamp(8px,1.4vw,20px)}
+.p-about .ftr::after{top:0}
+
+@media (max-width:1100px){
+  .mg-note{display:none}
+  .mg-fern .mg-fill{opacity:.42}
+  .mg--stay .mg-r{width:150px}
+}
+@media (max-width:1000px){ .mg--stay .mg-r{display:none} }
+@media (max-width:760px){
+  .mg-l,.mg-rail,.mg-corner--bl{display:none}
+  .mg--stay .mg-c{height:40px}
+  .mg-m{display:block;position:absolute;top:14px;right:12px;width:46px}
+  .mg-sprig{width:100%;height:auto;opacity:.75}
+  .mg--stay .mg-r{display:none}
+  .p-about .au-ev-in{padding-bottom:calc(56px + clamp(64px,9vw,150px))}
+}
+@media (prefers-reduced-motion:reduce){
+  .js .mg.rv .dr{stroke-dashoffset:0;transition:none}
+}

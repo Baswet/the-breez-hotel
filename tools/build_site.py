@@ -10,6 +10,7 @@ Run:  python3 tools/build_site.py                        # GitHub Pages build in
       BREEZ_TARGET=cpanel python3 tools/build_site.py   # cPanel build into ./build/cpanel
 """
 import brand_marks as BM
+import about_art as AA
 import html, json, os, shutil, datetime, urllib.parse
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -725,6 +726,7 @@ def about():
 </section>
 
 <section class="au-story" id="story" aria-labelledby="story-h">
+  {AA.ART['story']}
   <div class="au-story-txt rv">
     <p class="au-k">Our story</p>
     <h2 class="au-h" id="story-h">A garden hotel <em>in Busia town.</em></h2>
@@ -739,6 +741,7 @@ def about():
 </section>
 
 <section class="au-wel" aria-labelledby="wel-h">
+  {AA.ART['welcome']}
   <div class="au-wel-txt rv">
     <p class="au-k au-k--light">The welcome</p>
     <h2 class="au-h au-h--light" id="wel-h">Hospitality with <em>a personal touch.</em></h2>
@@ -752,6 +755,7 @@ def about():
 </section>
 
 <section class="au-stay" aria-labelledby="stay-h">
+  {AA.ART['stay']}
   <div class="au-stay-txt rv">
     <p class="au-k">Accommodation</p>
     <h2 class="au-h au-h--xl" id="stay-h">Your stay <em>begins here.</em></h2>
@@ -772,6 +776,7 @@ def about():
 </section>
 
 <section class="au-ev" aria-labelledby="ev-h">
+  {AA.ART['events']}
   <figure class="au-ev-ph">{img('hall-banquet-gold', '100vw')}</figure>
   <div class="au-ev-in">
     <div class="rv"><p class="au-k au-k--light">Meetings, conferences &amp; celebrations</p>
@@ -785,6 +790,7 @@ def about():
       <a class="au-link au-link--light" href="{wa('Hello The Breez Hotel, I would like to discuss an event.')}" target="_blank" rel="noopener">Discuss your event on WhatsApp</a>
     </div>
   </div>
+  {AA.ART['waves']}
 </section>"""
 
 # ---------------------------------------------------------------------------- rooms

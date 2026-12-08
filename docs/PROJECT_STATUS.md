@@ -41,6 +41,7 @@ Branch `feature/rooms-content-dashboard-2026-12-04`. Not yet deployed: the live 
 | Live deployment | COMPLETED | Deployed 2026-12-04 (commit `47c4733`), backup `site-20261204-v3-before-rooms.zip` |
 | Navigation: one header on every page (transparent over the opening, ivory with dark type once scrolled, slimmer) | COMPLETED, deployed | `tools/build_site.py` (`HDR_OVER`), `src/css/heroes.css`, `src/css/site.css`, `src/js/site.js`; backup `site-20261204-v4-before-nav.zip` |
 | Digital restaurant menu at `/menu/` (photographs, search, order list kept on the phone, offline, QR cards, hotel Wi-Fi edition) | COMPLETED, deployed 2026-12-07 with prices marked proposed | `content/menu.json`, `src/menu/`, `tools/build_menu.py`, `tools/menu_qr.py`, `tools/menu_local_server.py`, `tools/test_menu.py`; `docs/MENU_RESEARCH.md`, `docs/MENU_GUIDE.md`; backup `site-20261207-v5-before-menu.zip` |
+| About page: artistic side-margin artwork below the hero, through to a layered four-wave footer transition (About only) | COMPLETED, deployed 2026-12-08 | `tools/about_art.py`, `tools/build_site.py` (`about()`), `src/css/heroes.css` (end, scoped to `.p-about`); backup `site-20261208-v6-before-about-margins.zip` |
 
 ## Waiting on the owner
 

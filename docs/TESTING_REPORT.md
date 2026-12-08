@@ -177,3 +177,12 @@ QR: the public QR PNG and the QR on the rendered printable card decode (OpenCV) 
 - The rest of the site: every page byte-identical to the build and 200; the enquiry API responds as before; `api/config.php` was not shipped, so email stays off.
 
 **Not yet tested:** real phones scanning a printed card; the hotel Wi-Fi edition with the internet genuinely disconnected at the router (needs someone on site).
+
+## About page margin artwork, 8 December 2026
+
+Live after deployment (`verify_deploy.php` 350/350; every page byte-identical to the build).
+At 1920, 1440, 1280, 1024, 768, 430, 390 and 360 px on https://breez.germaineinstitute.ac.ke/about.html:
+no sideways overflow; no artwork over any link or button (element-at-point test on every link and button in the page
+and footer); no artwork box overlapping any text; no content clipped by the sections' new `overflow:hidden`; no artwork
+inside the hero; no console errors. The hero markup is byte-identical to the previous live page. The layered waves and
+artwork appear only on About; the other pages keep the shared footer edge. Links on the page are unchanged.
